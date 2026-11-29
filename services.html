@@ -15,6 +15,9 @@
 <meta name="description" content="FPA pesticide and fertilizer registration, renewals, label revisions, EUPs and trials coordination, local registrant support for foreign principals, FDA registration, regulatory intelligence and market entry in the Philippines.">
 <link rel="canonical" href="https://gabi.ph/services.html">
 <meta name="theme-color" content="#066839">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="GABI">
 <meta property="og:site_name" content="Green Action Brigade Inc. (GABI)">
 <meta property="og:locale" content="en_PH">
 <meta property="og:type" content="website">
@@ -127,5 +130,10 @@
 <a class="home-fab" href="./" aria-label="Back to home" title="Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/></svg></a>
 </div>
 <script src="assets/js/page-scroll.js?v=2" defer></script>
+<script>
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("/sw.js", { scope: "/", updateViaCache: "none" });
+}
+</script>
 </body>
 </html>

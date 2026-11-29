@@ -15,6 +15,9 @@
 <meta name="description" content="Q3 crop-protection sales contracted across several major companies, with Asia-Pacific also under pressure. PAGASA says a very strong El Niño is present, and DA estimates 2026 palay output…">
 <link rel="canonical" href="https://gabi.ph/weekly/2026-11-08/">
 <meta name="theme-color" content="#066839">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="GABI">
 <meta property="og:site_name" content="Green Action Brigade Inc. (GABI)">
 <meta property="og:locale" content="en_PH">
 <meta property="og:type" content="article">
@@ -110,5 +113,10 @@ document.querySelectorAll('input[data-next]').forEach(function(i){if(location.pr
 <a class="home-fab" href="../../" aria-label="Back to home" title="Home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/></svg></a>
 </div>
 <script src="../../assets/js/page-scroll.js?v=2" defer></script>
+<script>
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("/sw.js", { scope: "/", updateViaCache: "none" });
+}
+</script>
 </body>
 </html>
