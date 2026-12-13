@@ -389,3 +389,32 @@ html[data-theme="night"] .subscribe select:-webkit-autofill{
   html[data-theme="night"] .subscribe select,
   html[data-theme="night"] .subscribe textarea{background-color:#fff;border-color:#9C998D;color:#17201A}
 }
+
+/* Seasonal header mark. The picture keeps the standard 96×110 slot so the
+   header does not shift when the doodle replaces the oval logo. The square
+   artwork is centered in that slot, with the same 16px corner radius as the
+   Night logo plate. Night mode drops the extra plate padding so the doodle
+   stays inside 96px and does not widen the header. */
+.brand picture.is-seasonal{
+  width:96px;height:110px;min-height:110px;max-height:110px;
+  display:flex;align-items:center;justify-content:center;
+  flex:none;padding:0;overflow:visible;border-radius:0;
+  background:transparent;box-shadow:none;line-height:0;
+}
+.brand picture.is-seasonal img{
+  width:96px;height:96px;min-width:96px;max-width:none;flex:none;
+  object-fit:contain;object-position:center;border-radius:16px;
+  box-shadow:0 0 0 1px rgba(23,32,26,.12);
+}
+html[data-theme="night"] .brand picture.is-seasonal{
+  background:transparent;padding:0;border-radius:0;box-shadow:none;
+}
+html[data-theme="night"] .brand picture.is-seasonal img{
+  box-shadow:0 0 0 1px rgba(244,240,228,.45);
+}
+@media print{
+  .brand picture.is-seasonal,
+  html[data-theme="night"] .brand picture.is-seasonal{background:transparent;box-shadow:none;padding:0}
+  .brand picture.is-seasonal img,
+  html[data-theme="night"] .brand picture.is-seasonal img{box-shadow:none}
+}
