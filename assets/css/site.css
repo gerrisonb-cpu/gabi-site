@@ -232,6 +232,7 @@ p{margin:0 0 1em}
   .grid.four .card{display:grid;grid-template-columns:48px 1fr;column-gap:6px;padding:16px 16px 14px}
   .grid.four .card .num{grid-row:1/3;font-size:1.6rem;margin:2px 0 0}
   .grid.four .card h3{font-size:1.05rem}
+  .site-header .wrap{flex-direction:column;align-items:flex-start;gap:6px}
   .nav{width:100%}
   .nav ul{gap:2px}
   .nav a{padding:10px 8px;font-size:.98rem}
@@ -240,7 +241,7 @@ p{margin:0 0 1em}
   .edition article.item{padding:12px 13px}
 }
 @media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
-@media print{.site-header .nav,.theme-toggle,.close,.edition-cta{display:none}body{background:#fff}}
+@media print{.site-header .nav,.close,.edition-cta{display:none}body{background:#fff}}
 
 /* Newsletter sign-up (The Green Brief) */
 .narrow{max-width:760px}
@@ -296,50 +297,46 @@ p{margin:0 0 1em}
 .subscribe .check-grid label:has(input:checked){border-color:var(--taro);background:var(--wash)}
 .subscribe .form-note{font:400 .85rem/1.5 var(--sans);color:var(--soil);margin:0}
 
-/* Floating page controls: page up, page down, and the home button.
-   The home button stays at the bottom-right. The scroll buttons sit above it. */
-.fab-stack{position:fixed;right:20px;bottom:20px;z-index:50;display:flex;flex-direction:column;gap:10px}
+/* Floating page controls. Reading-mode sits on top, then page up, page down,
+   and home. A page with no scroll stack still gets the same reading-mode disc. */
+.fab-stack{position:fixed;right:20px;bottom:20px;z-index:50;display:flex;flex-direction:column;align-items:center;gap:10px}
 .home-fab{flex:none;width:52px;height:52px;border:0;padding:0;border-radius:50%;background:var(--fill);color:var(--on-fill);display:flex;align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(23,32,26,.25);transition:transform .15s,background .15s;cursor:pointer;text-decoration:none;-webkit-appearance:none;appearance:none}
 .home-fab:hover{background:var(--fill-hover);color:var(--on-fill);transform:translateY(-2px)}
 .home-fab:focus-visible{outline-color:#fff}
 .home-fab svg{width:24px;height:24px}
 .home-fab[data-page-scroll]{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-.site-footer{padding-bottom:calc(22px + 20px + 52px * 3 + 10px * 2)}
+.theme-toggle{
+  flex:none;width:52px;height:52px;padding:0;border:2px solid var(--taro);border-radius:50%;
+  background:var(--card);color:var(--taro);
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 4px 14px rgba(23,32,26,.25);
+  transition:transform .15s,background .15s,color .15s,border-color .15s;
+  cursor:pointer;-webkit-appearance:none;appearance:none;
+}
+.theme-toggle:hover{transform:translateY(-2px)}
+@media (hover:hover){
+  .theme-toggle:hover{background:var(--fill);color:var(--on-fill);border-color:var(--fill)}
+}
+.theme-toggle:focus-visible{outline-offset:3px}
+.theme-toggle .theme-icon{width:24px;height:24px;display:block;flex:none}
+.theme-toggle .theme-icon-sun{display:none}
+html[data-theme="night"] .theme-toggle .theme-icon-moon{display:none}
+html[data-theme="night"] .theme-toggle .theme-icon-sun{display:block}
+body > .theme-toggle{position:fixed;right:20px;bottom:20px;z-index:50}
+.site-footer{padding-bottom:calc(22px + 20px + 52px * 4 + 10px * 3)}
 @media (max-width:699px){
   main .wrap,.site-footer .wrap{padding-right:84px}
   .hero-panel{margin-left:-20px;margin-right:0}
 }
 @media (max-width:600px){
   .fab-stack{right:14px;bottom:14px;gap:8px}
-  .home-fab{width:46px;height:46px}
-  .home-fab svg{width:22px;height:22px}
+  .home-fab,.theme-toggle{width:46px;height:46px}
+  .home-fab svg,.theme-toggle .theme-icon{width:22px;height:22px}
+  body > .theme-toggle{right:14px;bottom:14px}
   main .wrap,.site-footer .wrap{padding-right:76px}
-  .site-footer{padding-bottom:calc(22px + 14px + 46px * 3 + 8px * 2)}
+  .site-footer{padding-bottom:calc(22px + 14px + 46px * 4 + 8px * 3)}
 }
-@media print{.fab-stack,.home-fab{display:none}}
-
-/* Header: reading-mode toggle sits with the nav, and drops to the brand row on small screens. */
-.site-header .wrap{flex-wrap:wrap;justify-content:flex-start}
-.site-header .nav{margin-left:auto}
-.theme-toggle{
-  display:inline-flex;align-items:center;gap:6px;margin:0 0 0 8px;padding:8px 12px;min-height:44px;
-  border:1.5px solid var(--stone);border-radius:999px;background:var(--card);color:var(--ink);
-  font:600 .875rem/1 var(--sans);letter-spacing:.01em;cursor:pointer;flex:none;white-space:nowrap;
-  -webkit-appearance:none;appearance:none;
-}
-.theme-toggle:hover{border-color:var(--taro);color:var(--taro);background:var(--wash)}
-.theme-icon{width:18px;height:18px;display:block;flex:none}
-.theme-icon-moon,.when-night{display:none}
-html[data-theme="night"] .theme-icon-sun,
-html[data-theme="night"] .when-day{display:none}
-html[data-theme="night"] .theme-icon-moon{display:block}
-html[data-theme="night"] .when-night{display:inline}
-@media (max-width:699px){
-  .site-header .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:10px;row-gap:8px}
-  .site-header .brand,.site-header .brand-name{min-width:0}
-  .site-header .nav{grid-column:1 / -1;grid-row:2;margin-left:0}
-  .theme-toggle{grid-column:2;grid-row:1;margin-left:0;padding:8px 10px}
-}
+@media print{.fab-stack,.home-fab,.theme-toggle{display:none}}
 
 /* Night reading. Warm charcoal, off-white type, soft leaf-green accents.
    Large green fields stay deep (--fill) so the hero, buttons, and table
@@ -355,8 +352,10 @@ html[data-theme="night"] .brand picture{
   display:block;background:#F4F0E4;border-radius:16px;padding:5px 6px;line-height:0;
   box-shadow:0 0 0 1px rgba(244,240,228,.45);
 }
-html[data-theme="night"] .theme-toggle{background:#24302A;border-color:#3C9A64;color:#F3EDE2}
-html[data-theme="night"] .theme-toggle:hover{background:#2C3832;border-color:#B7E0C4;color:#B7E0C4}
+html[data-theme="night"] .theme-toggle{background:#F3EDE2;border-color:#F3EDE2;color:#171E1A}
+@media (hover:hover){
+  html[data-theme="night"] .theme-toggle:hover{background:#104E2E;border-color:#104E2E;color:#F6F3EA}
+}
 html[data-theme="night"] .btn-primary{background:#F3EDE2;color:#0C3D22}
 html[data-theme="night"] .btn-primary:hover{background:#E4DCCE;color:#0C3D22}
 html[data-theme="night"] .edition .why{background:var(--wash);color:var(--ink)}
