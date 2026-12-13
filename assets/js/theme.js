@@ -3,9 +3,11 @@
    A saved choice lives in localStorage under "gabi-theme" ("night" or "day").
    Each page also has a tiny blocking script in <head>, before the stylesheets,
    that sets data-theme="night" on <html> when that key is "night", so night
-   mode does not flash white between pages. This file only syncs the header
+   mode does not flash white between pages. This file syncs the floating
    button and writes the choice when someone clicks it.
-   Header control: <button type="button" class="theme-toggle" data-theme-toggle>. */
+   Control: <button type="button" class="theme-toggle" data-theme-toggle>
+   at the top of the bottom-right stack. The moon means switch to night;
+   the sun means switch to day. */
 (function () {
   var KEY = "gabi-theme";
   var NIGHT_BAR = "#171E1A";
@@ -21,13 +23,12 @@
     else root.removeAttribute("data-theme");
     var meta = document.querySelector('meta[name="theme-color"]');
     if (meta) meta.setAttribute("content", on ? NIGHT_BAR : DAY_BAR);
+    var label = on ? "Switch to Day reading mode" : "Switch to Night reading mode";
     var buttons = document.querySelectorAll("[data-theme-toggle]");
     for (var i = 0; i < buttons.length; i++) {
       buttons[i].setAttribute("aria-pressed", on ? "true" : "false");
-      buttons[i].setAttribute(
-        "aria-label",
-        on ? "Night mode. Switch to day." : "Day mode. Switch to night reading."
-      );
+      buttons[i].setAttribute("aria-label", label);
+      buttons[i].setAttribute("title", label);
     }
   }
 
