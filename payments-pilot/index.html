@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en-PH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>TEST · Pricing | GABI payments pilot</title>
+<meta name="description" content="Test-only GABI payments pilot. Placeholder prices. Nothing is charged and nothing is sent.">
+<meta name="theme-color" content="#066839">
+<script>
+(function(){try{if(localStorage.getItem("gabi-theme")==="night"){document.documentElement.setAttribute("data-theme","night");var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content","#171E1A")}}catch(e){}})();
+</script>
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="../assets/img/favicon-32.png">
+<link rel="preload" href="../assets/fonts/jost-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../assets/fonts/literata-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/css/fonts.css?v=5">
+<link rel="stylesheet" href="../assets/css/site.css?v=13">
+<link rel="stylesheet" href="css/pilot.css">
+</head>
+<body data-page="pricing">
+<a class="skip" href="#main">Skip to content</a>
+<div class="pilot-banner" role="note"><div class="wrap"><strong>TEST BUILD.</strong> This is not the public gabi.ph homepage. Prices and PayPal links are placeholders. This page does not charge anyone and does not send messages outside this browser.</div></div>
+<header class="site-header">
+ <div class="wrap">
+  <a class="brand" href="index.html" aria-label="GABI payments pilot">
+   <picture><source type="image/webp" srcset="../assets/img/gabi-logo-240.webp"><img src="../assets/img/gabi-logo-240.png" width="96" height="110" alt="GABI, Green Action Brigade Inc."></picture>
+   <span class="brand-name">Green Action Brigade Inc.<small>Payments pilot · test build only</small><small class="est">Not the public homepage</small></span>
+  </a>
+  <nav class="nav" aria-label="Pilot"><ul><li><a href="index.html" aria-current="page">Pricing</a></li><li><a href="register.html">Register</a></li><li><a href="chat.html">Chat</a></li><li><a href="email.html">Email</a></li><li><a href="quote.html">Quote</a></li><li><a href="admin.html">Desk</a></li><li><a href="fin.html">Fin</a></li></ul></nav>
+ </div>
+</header>
+<main id="main">
+<div class="wrap page-head">
+ <span class="kicker">Test pilot · prices not set</span>
+ <h1>Four ways to ask GABI a question</h1>
+ <p class="lede">Jeff has not set prices. The figures below are placeholders for this test build. PayPal links on this page do not charge, and they do not open a live payment.</p>
+ <div class="midrib dot" aria-hidden="true"></div>
+ <p class="meta" data-pilot-status>No test registration in this browser yet.</p>
+ <p id="pricing-error" class="note form-error" role="alert" hidden></p>
+</div>
+<div class="wrap section" style="padding-top:0">
+ <div class="tier-grid">
+  <article class="card tier-card">
+   <span class="kicker">Tier 1</span>
+   <h2>Free</h2>
+   <p class="tier-price">PHP 0</p>
+   <p>Register first with your name, email, company, product type, whether it is a fertilizer or a pesticide, and whether it is imported or local. Consent sits under the Data Privacy Act. The pilot default is 3 general questions. Jeff may set that to 2. The page shows a question count, not tokens.</p>
+   <div class="pilot-actions"><a class="btn btn-green" href="register.html">Register</a></div>
+  </article>
+  <article class="card tier-card">
+   <span class="kicker">Tier 2</span>
+   <h2>Chat pass</h2>
+   <p class="tier-price">PHP 299–499 <span class="pill">Placeholder</span></p>
+   <p>About 20 questions. The range is a placeholder, not a price that has been set. Paid answers say they are general guidance, not an FPA ruling.</p>
+   <div class="pilot-actions">
+    <a class="btn btn-outline placeholder-link" href="#paypal-placeholder-chat-pass">PayPal link — does not charge</a>
+    <button type="button" class="btn btn-green" data-order-tier="chat_pass">Record a placeholder order</button>
+   </div>
+  </article>
+  <article class="card tier-card">
+   <span class="kicker">Tier 3</span>
+   <h2>Email correspondence</h2>
+   <p class="tier-price">PHP 2,500–5,000 a month <span class="pill">Placeholder</span></p>
+   <p>A person checks each reply before it goes out. This test build holds the draft in the browser. It sends nothing to outside people.</p>
+   <div class="pilot-actions">
+    <a class="btn btn-outline placeholder-link" href="#paypal-placeholder-email">PayPal link — does not charge</a>
+    <button type="button" class="btn btn-green" data-order-tier="email">Record a placeholder order</button>
+   </div>
+  </article>
+  <article class="card tier-card">
+   <span class="kicker">Tier 4</span>
+   <h2>Full service</h2>
+   <p class="tier-price">Normal GABI quotation</p>
+   <p>No figure is set, and there is no PayPal link. Paid chat or email fees may be credited toward the quotation. That credit is undecided.</p>
+   <div class="pilot-actions"><a class="btn btn-green" href="quote.html">Keep a quotation request here</a></div>
+  </article>
+ </div>
+ <div class="note" style="margin-top:22px" id="paypal-placeholder">
+  <p id="paypal-placeholder-chat-pass"><strong>PLACEHOLDER.</strong> The chat-pass link does not create a PayPal product, a button that charges, or an invoice. During the pilot a person unlocks a paid order by hand.</p>
+  <p id="paypal-placeholder-email"><strong>PLACEHOLDER.</strong> The email link is the same kind of stand-in. A monthly figure of PHP 2,500–5,000 is not a price Jeff has approved.</p>
+ </div>
+</div>
+</main>
+<footer class="site-footer">
+ <div class="wrap">
+  <div>
+   <strong>Green Action Brigade Inc.</strong> <span class="est">· Est. 2020</span>
+   <p>Payments pilot, test build. This folder does not replace the public homepage. These pages do not email jeff@gabi.ph.</p>
+  </div>
+  <nav aria-label="Footer"><ul>
+   <li><a href="index.html">Pricing</a></li>
+   <li><a href="register.html">Register</a></li>
+   <li><a href="chat.html">Chat</a></li>
+   <li><a href="email.html">Email</a></li>
+   <li><a href="quote.html">Quote</a></li>
+   <li><a href="admin.html">Pilot desk</a></li>
+   <li><a href="fin.html">Fin daily list</a></li>
+   <li><a href="../disclaimer.html">Public disclaimer</a></li>
+  </ul></nav>
+  <p class="legal">© 2026 Green Action Brigade Inc. Test build. Answers are general guidance, not an FPA ruling. Placeholder prices are not charges. <a href="../disclaimer.html">Public site disclaimer</a>.</p>
+ </div>
+</footer>
+<div class="fab-stack" role="group" aria-label="Page controls">
+<button type="button" class="theme-toggle" data-theme-toggle aria-pressed="false" aria-label="Switch to Night reading mode" title="Switch to Night reading mode"><svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg><svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="currentColor"/><path fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" d="M12 1.75v2.6M12 19.65v2.6M1.75 12h2.6M19.65 12h2.6M4.4 4.4l1.85 1.85M17.75 17.75l1.85 1.85M4.4 19.6l1.85-1.85M17.75 6.25l1.85-1.85"/></svg></button>
+<button type="button" class="home-fab" data-page-scroll="up" aria-label="Page up" title="Page up"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 14 6-6 6 6"/></svg></button>
+<button type="button" class="home-fab" data-page-scroll="down" aria-label="Page down" title="Page down"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 10 6 6 6-6"/></svg></button>
+<a class="home-fab" href="#main" aria-label="Back to top" title="Back to top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/></svg></a>
+</div>
+<script src="js/pilot-logic.js"></script>
+<script src="js/client-stub.js"></script>
+<script src="js/pilot-ui.js"></script>
+<script src="../assets/js/theme.js?v=3" defer></script>
+<script src="../assets/js/page-scroll.js?v=2" defer></script>
+</body>
+</html>

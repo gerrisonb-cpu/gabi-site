@@ -1,0 +1,5 @@
+# SAMPLE DATA — not real payments. Test pilot only. Do not invoice these rows as money received.
+order_id,name,email,company,tier,amount_placeholder,payment_reference,status,unlocked
+SAMPLE-1001,Sample Ana Reyes,sample.ana@example.com,Sample Fertilizer Co.,Chat pass,PHP 299–499 placeholder,PAYPAL-PLACEHOLDER-REF-1001,marked_paid_placeholder,yes
+SAMPLE-1002,Sample Ben Cruz,sample.ben@example.com,Sample Crop Care Inc.,Email correspondence,"PHP 2,500–5,000 a month placeholder",PAYPAL-PLACEHOLDER-REF-1002,pending_manual,no
+SAMPLE-1003,Sample Carla Santos,sample.carla@example.com,Sample Agro Imports,Chat pass,PHP 299–499 placeholder,PAYPAL-PLACEHOLDER-REF-1003,marked_paid_placeholder,no
