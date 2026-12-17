@@ -31,7 +31,7 @@
     if (!logic || typeof logic.createPilot !== "function") {
       throw new Error("Pilot logic is missing.");
     }
-    var pilot = logic.createPilot(options.store);
+    var pilot = logic.createPilot(options.store, { now: options.now });
     return {
       mode: "local-test-only",
       network: "disabled",

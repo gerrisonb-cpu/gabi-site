@@ -51,8 +51,10 @@ create table payments_pilot.tier_settings (
   amount_label text not null,
   human_review_required boolean not null default false,
   credit_toward_quotation text not null default 'undecided',
-  constraint tier_settings_tier_chk check (tier in ('free', 'chat_pass', 'email', 'full_service')),
+  access_window_hours integer,
+  constraint tier_settings_tier_chk check (tier in ('free', 'chat_24h', 'chat_pass', 'email', 'full_service')),
   constraint tier_settings_questions_chk check (questions_allowed is null or questions_allowed >= 0),
+  constraint tier_settings_window_chk check (access_window_hours is null or access_window_hours > 0),
   constraint tier_settings_amount_chk check (
     (amount_php_min is null and amount_php_max is null)
     or (amount_php_min >= 0 and amount_php_max >= amount_php_min)
@@ -67,12 +69,13 @@ comment on table payments_pilot.tier_settings is
 
 insert into payments_pilot.tier_settings (
   tier, questions_allowed, amount_php_min, amount_php_max, amount_label,
-  human_review_required, credit_toward_quotation
+  human_review_required, credit_toward_quotation, access_window_hours
 ) values
-  ('free', 3, 0, 0, 'PHP 0 — pilot default 3 questions (may be set to 2)', false, 'not_applicable'),
-  ('chat_pass', 20, 299, 499, 'PHP 299–499 placeholder, not a price Jeff has set', false, 'undecided'),
-  ('email', null, 2500, 5000, 'PHP 2,500–5,000 a month placeholder, not a price Jeff has set', true, 'undecided'),
-  ('full_service', null, null, null, 'Normal GABI quotation — figure not set', true, 'undecided');
+  ('free', 3, 0, 0, 'PHP 0 — pilot default 3 questions (may be set to 2)', false, 'not_applicable', null),
+  ('chat_24h', 50, 149, 199, 'PHP 149–199 placeholder, not a price Jeff has set', false, 'undecided', 24),
+  ('chat_pass', 20, 299, 499, 'PHP 299–499 placeholder, not a price Jeff has set', false, 'undecided', null),
+  ('email', null, 2500, 5000, 'PHP 2,500–5,000 a month placeholder, not a price Jeff has set', true, 'undecided', null),
+  ('full_service', null, null, null, 'Normal GABI quotation — figure not set', true, 'undecided', null);
 
 create table payments_pilot.registrants (
   id bigint generated always as identity primary key,
@@ -106,7 +109,7 @@ create table payments_pilot.question_balances (
   questions_allowed integer not null,
   questions_used integer not null default 0,
   constraint question_balances_registrant_fk foreign key (registrant_id) references payments_pilot.registrants (id) on delete cascade,
-  constraint question_balances_tier_chk check (tier in ('free', 'chat_pass')),
+  constraint question_balances_tier_chk check (tier in ('free', 'chat_24h', 'chat_pass')),
   constraint question_balances_counts_chk check (
     questions_allowed >= 0
     and questions_used >= 0
@@ -135,12 +138,13 @@ create table payments_pilot.orders (
   status text not null default 'pending_manual',
   unlocked boolean not null default false,
   unlocked_at timestamptz,
+  expires_at timestamptz,
   unlocked_by text,
   sent_externally boolean not null default false,
   created_at timestamptz not null default now(),
   created_on date not null default (timezone('Asia/Manila', now()))::date,
   constraint orders_registrant_fk foreign key (registrant_id) references payments_pilot.registrants (id),
-  constraint orders_tier_chk check (tier in ('chat_pass', 'email', 'full_service')),
+  constraint orders_tier_chk check (tier in ('chat_24h', 'chat_pass', 'email', 'full_service')),
   constraint orders_status_chk check (status in ('pending_manual', 'marked_paid_placeholder', 'cancelled')),
   constraint orders_channel_chk check (payment_channel = 'placeholder_not_live'),
   constraint orders_paypal_href_chk check (paypal_href like '#paypal-placeholder%'),
@@ -153,11 +157,23 @@ create table payments_pilot.orders (
     (unlocked = false and unlocked_at is null and unlocked_by is null)
     or (unlocked = true and unlocked_at is not null and length(trim(unlocked_by)) > 0)
   ),
+  constraint orders_window_chk check (
+    (tier <> 'chat_24h' and expires_at is null)
+    or (tier = 'chat_24h' and unlocked = false and expires_at is null)
+    or (
+      tier = 'chat_24h'
+      and unlocked = true
+      and expires_at = unlocked_at + interval '24 hours'
+    )
+  ),
   constraint orders_sent_chk check (sent_externally = false)
 );
 
 comment on table payments_pilot.orders is
-  'Placeholder orders only. unlocked is set by hand. payment_reference is not a live PayPal capture.';
+  'Placeholder orders only. unlocked is set by hand. A 24-hour chat pass sets expires_at to unlocked_at plus 24 hours. payment_reference is not a live PayPal capture.';
+
+comment on column payments_pilot.orders.expires_at is
+  'End of a 24-hour chat pass. Null until staff unlock that tier. The window is not counted from order time.';
 
 create index orders_registrant_idx on payments_pilot.orders (registrant_id);
 create index orders_created_on_idx on payments_pilot.orders (created_on);
@@ -175,7 +191,7 @@ create table payments_pilot.questions (
   sent_externally boolean not null default false,
   asked_at timestamptz not null default now(),
   constraint questions_registrant_fk foreign key (registrant_id) references payments_pilot.registrants (id) on delete cascade,
-  constraint questions_tier_chk check (tier in ('free', 'chat_pass')),
+  constraint questions_tier_chk check (tier in ('free', 'chat_24h', 'chat_pass')),
   constraint questions_disclaimer_chk check (disclaimer ilike '%not an FPA ruling%'),
   constraint questions_sent_chk check (sent_externally = false)
 );
@@ -264,6 +280,7 @@ begin
   if new.unlocked is distinct from old.unlocked
      or new.unlocked_by is distinct from old.unlocked_by
      or new.unlocked_at is distinct from old.unlocked_at
+     or new.expires_at is distinct from old.expires_at
      or new.status is distinct from old.status then
     if not (select payments_pilot.is_staff()) then
       raise exception 'paid access is unlocked by hand by pilot staff';
@@ -300,7 +317,9 @@ select
   o.amount_placeholder,
   o.payment_reference,
   o.status,
-  case when o.unlocked then 'yes' else 'no' end as unlocked
+  case when o.unlocked then 'yes' else 'no' end as unlocked,
+  o.unlocked_at,
+  o.expires_at
 from payments_pilot.orders o
 join payments_pilot.registrants r on r.id = o.registrant_id;
 
@@ -485,7 +504,7 @@ grant select on payments_pilot.tier_settings to authenticated;
 grant select, insert on payments_pilot.registrants to authenticated;
 grant select, insert, update (questions_used, questions_allowed) on payments_pilot.question_balances to authenticated;
 grant select, insert on payments_pilot.orders to authenticated;
-grant update (unlocked, unlocked_at, unlocked_by, status) on payments_pilot.orders to authenticated;
+grant update (unlocked, unlocked_at, unlocked_by, expires_at, status) on payments_pilot.orders to authenticated;
 grant select, insert on payments_pilot.questions to authenticated;
 grant select, insert on payments_pilot.email_drafts to authenticated;
 grant update (status, reviewer) on payments_pilot.email_drafts to authenticated;

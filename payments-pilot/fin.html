@@ -41,7 +41,7 @@
 <div class="wrap section" style="padding-top:0">
  <form class="subscribe" style="margin-top:0" onsubmit="return false">
   <label>Day (Asia/Manila) <input id="fin-day" type="date" value="2026-12-16"></label>
-  <p class="form-note"><span id="fin-count">0 sample rows</span>. 16 December 2026 has the main sample. 15 December 2026 has one more sample row. Any other day is empty on purpose.</p>
+  <p class="form-note"><span id="fin-count">0 sample rows</span>. 16 December 2026 has the main sample, including a 24-hour chat pass. 15 December 2026 has one more sample row. Any other day is empty on purpose.</p>
   <div class="pilot-actions">
    <button type="button" class="btn btn-green" id="fin-csv">Download this day as CSV</button>
    <a class="btn btn-outline" href="sample/paid-orders-2026-12-16.csv">Open the sample CSV file</a>
@@ -51,7 +51,7 @@
  <div class="pilot-scroll">
   <table class="pilot-table fin">
    <caption class="sr">Sample orders for the selected day. Not real payments.</caption>
-   <thead><tr><th>Order id</th><th>Name</th><th>Email</th><th>Company</th><th>Tier</th><th>Amount placeholder</th><th>Payment reference</th><th>Status</th><th>Unlocked</th></tr></thead>
+   <thead><tr><th>Order id</th><th>Name</th><th>Email</th><th>Company</th><th>Tier</th><th>Amount placeholder</th><th>Payment reference</th><th>Status</th><th>Unlocked</th><th>Unlocked at</th><th>Expires at</th></tr></thead>
    <tbody id="fin-body"></tbody>
   </table>
  </div>
@@ -60,7 +60,7 @@
  <p id="browser-empty">No browser placeholder order on this day.</p>
  <div class="pilot-scroll">
   <table class="pilot-table fin">
-   <thead><tr><th>Order id</th><th>Name</th><th>Email</th><th>Company</th><th>Tier</th><th>Amount placeholder</th><th>Payment reference</th><th>Status</th><th>Unlocked</th></tr></thead>
+   <thead><tr><th>Order id</th><th>Name</th><th>Email</th><th>Company</th><th>Tier</th><th>Amount placeholder</th><th>Payment reference</th><th>Status</th><th>Unlocked</th><th>Unlocked at</th><th>Expires at</th></tr></thead>
    <tbody id="browser-body"></tbody>
   </table>
  </div>

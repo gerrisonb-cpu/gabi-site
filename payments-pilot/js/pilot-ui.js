@@ -72,8 +72,14 @@
     var person = current();
     if (!person) return "No test registration in this browser yet.";
     var free = person.questions.free;
-    var pass = person.questions.chat_pass;
-    var extra = pass.unlocked ? " Chat pass: " + pass.asked + " of " + pass.allowed + " questions." : "";
+    var pass = person.questions.chat_pass || { asked: 0, allowed: 20, unlocked: false };
+    var day = pilot.dayPass(person.id);
+    var extra = "";
+    if (day.access === "active" || day.access === "expired") {
+      extra = " 24-hour pass: " + logic.formatDuration(day.msLeft) + " left, " + day.questionsLeft + " questions left.";
+    } else if (pass.unlocked) {
+      extra = " Chat pass: " + pass.asked + " of " + pass.allowed + " questions.";
+    }
     return person.fullName + " · " + person.company + " · Free questions asked: " + free.asked + " of " + free.allowed + "." + extra;
   }
 
@@ -140,11 +146,13 @@ function pill(unlocked) {
     if (!form) return;
     var tier = new URLSearchParams(location.search).get("tier");
     var note = document.getElementById("tier-intent");
-    if (note && (tier === "chat_pass" || tier === "email")) {
+    if (note && (tier === "chat_pass" || tier === "email" || tier === "chat_24h")) {
       note.hidden = false;
       note.textContent = tier === "email"
         ? "After this registration, the pilot records a placeholder email order. It does not charge."
-        : "After this registration, the pilot records a placeholder chat-pass order. It does not charge.";
+        : tier === "chat_24h"
+          ? "After this registration, the pilot records a placeholder 24-hour chat pass. It does not charge. The 24 hours start when the desk unlocks it."
+          : "After this registration, the pilot records a placeholder chat-pass order. It does not charge.";
     }
     form.addEventListener("submit", function (event) {
       event.preventDefault();
@@ -160,7 +168,7 @@ function pill(unlocked) {
           origin: data.get("origin"),
           consent: data.get("consent") === "yes"
         });
-        if (tier === "chat_pass" || tier === "email") {
+        if (tier === "chat_pass" || tier === "email" || tier === "chat_24h") {
           pilot.createOrder({ registrantId: saved.id, tier: tier });
           location.href = "admin.html";
           return;
@@ -172,33 +180,64 @@ function pill(unlocked) {
     });
   }
 
-  function balanceView(person) {
+  function balanceView(person, day) {
     var free = person.questions.free;
-    var pass = person.questions.chat_pass;
-    if (free.asked < free.allowed || !pass.unlocked) {
+    var pass = person.questions.chat_pass || { asked: 0, allowed: 20, unlocked: false };
+    if (free.asked < free.allowed) {
       return { label: "Free questions asked", asked: free.asked, allowed: free.allowed };
     }
-    return { label: "Chat pass questions asked", asked: pass.asked, allowed: pass.allowed };
+    if (day && day.access === "active") {
+      return { label: "24-hour questions asked", asked: day.questionsAsked, allowed: day.questionsAllowed };
+    }
+    if (pass.unlocked) {
+      return { label: "Chat pass questions asked", asked: pass.asked, allowed: pass.allowed };
+    }
+    return { label: "Free questions asked", asked: free.asked, allowed: free.allowed };
+  }
+
+  function accessWord(value) {
+    if (value === "active") return "Active";
+    if (value === "expired") return "Expired";
+    return "Pending";
   }
 
   function bootChat() {
     var form = document.getElementById("chat-form");
     if (!form) return;
+    var timer = null;
     function render() {
       var person = current();
       document.getElementById("chat-gate").hidden = !!person;
       document.getElementById("chat-panel").hidden = !person;
       if (!person) return;
-      var view = balanceView(person);
+      var day = pilot.dayPass(person.id);
+      var pass = person.questions.chat_pass || { asked: 0, allowed: 20, unlocked: false };
+      var view = balanceView(person, day);
       document.getElementById("who").textContent = person.fullName + " · " + person.company + " · " + person.inputKind + " · " + person.origin;
       document.getElementById("q-label").textContent = view.label;
       document.getElementById("q-asked").textContent = String(view.asked);
       document.getElementById("q-allowed").textContent = String(view.allowed);
       document.getElementById("q-left").textContent = String(view.allowed - view.asked);
-      var blocked = person.questions.free.asked >= person.questions.free.allowed && !person.questions.chat_pass.unlocked;
-      var exhausted = person.questions.chat_pass.unlocked && person.questions.chat_pass.asked >= person.questions.chat_pass.allowed && person.questions.free.asked >= person.questions.free.allowed;
+      var dayVisible = day.access === "active" || day.access === "expired";
+      var dayBox = document.getElementById("day-pass");
+      dayBox.hidden = !dayVisible;
+      if (dayVisible) {
+        document.getElementById("day-kicker").textContent = day.access === "expired" ? "24-hour chat pass expired" : "24-hour chat pass";
+        document.getElementById("day-time").textContent = logic.formatDuration(day.msLeft);
+        document.getElementById("day-q-left").textContent = String(day.questionsLeft);
+        document.getElementById("day-q-allowed").textContent = String(day.questionsAllowed);
+        dayBox.classList.toggle("is-expired", day.access === "expired");
+      }
+      var freeDone = person.questions.free.asked >= person.questions.free.allowed;
+      var dayOpen = day.access === "active" && day.questionsLeft > 0;
+      var blocked = freeDone && !pass.unlocked && !dayOpen && day.access !== "expired";
+      var expiredLock = day.access === "expired" && freeDone && !pass.unlocked;
+      var capped = day.access === "active" && day.questionsLeft === 0 && freeDone && !pass.unlocked;
       document.getElementById("limit-note").hidden = !blocked;
-      document.getElementById("pass-spent").hidden = !exhausted;
+      document.getElementById("pass-spent").hidden = !(pass.unlocked && pass.asked >= pass.allowed && freeDone && !dayOpen);
+      document.getElementById("day-expired").hidden = !expiredLock;
+      document.getElementById("day-capped").hidden = !capped;
+      document.getElementById("chat-form").hidden = expiredLock;
       var log = document.getElementById("chat-log");
       log.replaceChildren();
       pilot.listQuestions(person.id).forEach(function (row) {
@@ -213,6 +252,22 @@ function pill(unlocked) {
         answer.textContent = row.answer;
         article.append(asked, question, answer);
         log.append(article);
+      });
+    }
+    var again = document.getElementById("buy-another-pass");
+    if (again) {
+      again.addEventListener("click", function () {
+        var person = current();
+        if (!person) {
+          location.href = "register.html?tier=chat_24h";
+          return;
+        }
+        try {
+          pilot.createOrder({ registrantId: person.id, tier: "chat_24h" });
+          location.href = "admin.html";
+        } catch (err) {
+          showError("chat-error", err);
+        }
       });
     }
     form.addEventListener("submit", function (event) {
@@ -235,6 +290,8 @@ function pill(unlocked) {
       }
     });
     render();
+    timer = window.setInterval(render, 1000);
+    window.addEventListener("pagehide", function () { window.clearInterval(timer); });
   }
 
   function bootEmail() {
@@ -363,6 +420,8 @@ function pill(unlocked) {
           td.textContent = show(value);
           tr.append(td);
         });
+        var access = document.createElement("td");
+        access.textContent = accessWord(logic.describeSampleAccess(row));
         var flag = document.createElement("td");
         flag.append(pill(row.unlocked));
         var action = document.createElement("td");
@@ -385,7 +444,7 @@ function pill(unlocked) {
           }
         });
         action.append(button);
-        tr.append(flag, action);
+        tr.append(access, flag, action);
         sampleBody.append(tr);
       });
 
@@ -401,6 +460,8 @@ function pill(unlocked) {
           td.textContent = show(value);
           tr.append(td);
         });
+        var access = document.createElement("td");
+        access.textContent = accessWord(order.access);
         var flag = document.createElement("td");
         flag.append(pill(order.unlocked));
         var action = document.createElement("td");
@@ -423,7 +484,7 @@ function pill(unlocked) {
           });
           action.append(button);
         }
-        tr.append(flag, action);
+        tr.append(access, flag, action);
         liveBody.append(tr);
       });
     }
@@ -450,7 +511,11 @@ function pill(unlocked) {
         });
         var flag = document.createElement("td");
         flag.append(pill(row.unlocked));
-        tr.append(flag);
+        var opened = document.createElement("td");
+        opened.textContent = row.unlockedAt || "—";
+        var closes = document.createElement("td");
+        closes.textContent = row.expiresAt || "—";
+        tr.append(flag, opened, closes);
         body.append(tr);
       });
       document.getElementById("fin-empty").hidden = list.length > 0;
@@ -468,7 +533,11 @@ function pill(unlocked) {
         });
         var flag = document.createElement("td");
         flag.textContent = order.unlocked ? "yes" : "no";
-        tr.append(flag);
+        var opened = document.createElement("td");
+        opened.textContent = order.unlockedAt || "—";
+        var closes = document.createElement("td");
+        closes.textContent = order.expiresAt || "—";
+        tr.append(flag, opened, closes);
         browserBody.append(tr);
       });
     }

@@ -139,6 +139,107 @@ test("the client stub refuses live Supabase and PayPal credentials and does not 
   assert.equal(logic.isPlaceholderPaypalHref("https://www.paypal.com/ncp/payment/EXAMPLE"), false);
 });
 
+const HOUR = 60 * 60 * 1000;
+const DAY = 24 * HOUR;
+
+function pilotAt(start) {
+  let now = new Date(start);
+  const pilot = logic.createPilot(null, {
+    now: function () { return now; }
+  });
+  return {
+    pilot: pilot,
+    at: function (value) { now = new Date(value); return now; },
+    now: function () { return now; }
+  };
+}
+
+function registeredWithFreeUsed(clock) {
+  const saved = clock.pilot.register(person);
+  for (let i = 0; i < 3; i++) clock.pilot.ask({ registrantId: saved.id, text: "Free question " + i });
+  return saved;
+}
+
+test("a 24-hour chat pass is active inside the window and the clock starts at unlock", () => {
+  const clock = pilotAt("2026-12-16T00:00:00.000Z");
+  const saved = registeredWithFreeUsed(clock);
+  const orderedAt = clock.now().getTime();
+  const order = clock.pilot.createOrder({ registrantId: saved.id, tier: "chat_24h" });
+  assert.equal(order.tierLabel, "24-hour chat pass");
+  assert.equal(order.paypalHref, "#paypal-placeholder-24h");
+  assert.match(order.amountPlaceholder, /149/);
+  assert.match(order.amountPlaceholder, /199/);
+  assert.match(order.amountPlaceholder, /placeholder/i);
+  assert.equal(order.unlocked, false);
+  assert.equal(order.unlockedAt, null);
+  assert.equal(order.expiresAt, null);
+  assert.equal(order.access, "pending");
+  assert.equal(order.sentExternally, false);
+  clock.at(orderedAt + 10 * HOUR);
+  assert.throws(
+    () => clock.pilot.ask({ registrantId: saved.id, text: "Before unlock" }),
+    /question limit|unlock/i
+  );
+  const unlocked = clock.pilot.unlock({ orderCode: order.orderCode, staffName: "Pilot desk" });
+  assert.equal(unlocked.access, "active");
+  assert.equal(Date.parse(unlocked.unlockedAt) - orderedAt, 10 * HOUR);
+  assert.equal(Date.parse(unlocked.expiresAt) - Date.parse(unlocked.unlockedAt), DAY);
+  const inside = clock.pilot.ask({ registrantId: saved.id, text: "Inside the 24 hours" });
+  assert.equal(inside.tier, "chat_24h");
+  assert.equal(inside.questionsAllowed, 50);
+  assert.equal(inside.questionsAsked, 1);
+  assert.equal(inside.questionsLeft, 49);
+  assert.match(inside.answer, /general guidance/i);
+  assert.match(inside.answer, /not an FPA ruling/i);
+  assert.equal(inside.sentExternally, false);
+  const nearEnd = clock.at(Date.parse(unlocked.expiresAt) - 1000);
+  const still = clock.pilot.dayPass(saved.id);
+  assert.equal(still.access, "active");
+  assert.ok(still.msLeft > 0);
+  assert.equal(still.msLeft, Date.parse(unlocked.expiresAt) - nearEnd.getTime());
+  const late = clock.pilot.ask({ registrantId: saved.id, text: "Still inside" });
+  assert.equal(late.tier, "chat_24h");
+  assert.equal(late.questionsAsked, 2);
+});
+
+test("a 24-hour chat pass expires 24 hours after unlock and then blocks questions", () => {
+  const clock = pilotAt("2026-12-16T08:00:00.000Z");
+  const saved = registeredWithFreeUsed(clock);
+  const order = clock.pilot.createOrder({ registrantId: saved.id, tier: "chat_24h" });
+  clock.at("2026-12-16T12:00:00.000Z");
+  const unlocked = clock.pilot.unlock({ orderCode: order.orderCode, staffName: "Pilot desk" });
+  clock.at(Date.parse(unlocked.expiresAt) + 1);
+  const expired = clock.pilot.dayPass(saved.id);
+  assert.equal(expired.access, "expired");
+  assert.equal(expired.msLeft, 0);
+  assert.equal(Date.parse(expired.expiresAt) - Date.parse(unlocked.unlockedAt), DAY);
+  assert.throws(
+    () => clock.pilot.ask({ registrantId: saved.id, text: "After the window" }),
+    /expired/i
+  );
+});
+
+test("a 24-hour chat pass stops at the 50-question fair-use cap", () => {
+  const clock = pilotAt("2026-12-16T00:00:00.000Z");
+  const saved = registeredWithFreeUsed(clock);
+  const order = clock.pilot.createOrder({ registrantId: saved.id, tier: "chat_24h" });
+  clock.pilot.unlock({ orderCode: order.orderCode, staffName: "Pilot desk" });
+  let last;
+  for (let i = 0; i < 50; i++) {
+    last = clock.pilot.ask({ registrantId: saved.id, text: "Window question " + (i + 1) });
+  }
+  assert.equal(last.questionsAsked, 50);
+  assert.equal(last.questionsLeft, 0);
+  assert.equal(last.questionsAllowed, 50);
+  const open = clock.pilot.dayPass(saved.id);
+  assert.equal(open.access, "active");
+  assert.ok(open.msLeft > 0);
+  assert.throws(
+    () => clock.pilot.ask({ registrantId: saved.id, text: "Question 51" }),
+    /50|fair-use|question limit/i
+  );
+});
+
 test("Fin's daily export is labeled sample data and has the invoice columns", () => {
   const rows = logic.sampleOrdersForDay("2026-12-16");
   assert.ok(rows.length >= 2);
@@ -153,9 +254,11 @@ test("Fin's daily export is labeled sample data and has the invoice columns", ()
   const header = csv.split("\n")[1];
   assert.equal(
     header,
-    "order_id,name,email,company,tier,amount_placeholder,payment_reference,status,unlocked"
+    "order_id,name,email,company,tier,amount_placeholder,payment_reference,status,unlocked,unlocked_at,expires_at"
   );
   assert.match(csv, /SAMPLE-1001/);
+  assert.match(csv, /24-hour chat pass/);
+  assert.match(csv, /PHP 149/);
   assert.equal(logic.sampleOrdersForDay("2026-01-01").length, 0);
   const file = fs.readFileSync(path.join(root, "sample", "paid-orders-2026-12-16.csv"), "utf8");
   assert.match(file, /SAMPLE DATA/);
@@ -187,10 +290,14 @@ test("pilot pages are test-only and the public homepage is unchanged", () => {
   const pricing = fs.readFileSync(path.join(root, "index.html"), "utf8");
   assert.match(pricing, /href="#paypal-placeholder-chat-pass"/);
   assert.match(pricing, /href="#paypal-placeholder-email"/);
+  assert.match(pricing, /href="#paypal-placeholder-24h"/);
   assert.match(pricing, /PLACEHOLDER/);
   const home = fs.readFileSync(path.join(repo, "index.html"), "utf8");
   assert.doesNotMatch(home, /payments-pilot/);
   const sql = fs.readFileSync(path.join(root, "sql", "001_payments_pilot.sql"), "utf8");
+  assert.match(sql, /chat_24h/);
+  assert.match(sql, /access_window_hours/);
+  assert.match(sql, /expires_at/);
   assert.match(sql, /do not apply/i);
   assert.match(sql, /enable row level security/i);
   assert.match(sql, /force row level security/i);

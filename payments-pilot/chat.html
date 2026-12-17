@@ -34,7 +34,7 @@
 <div class="wrap page-head">
  <span class="kicker">Questions, not tokens</span>
  <h1>General questions</h1>
- <p class="lede">Free registration includes 3 questions. A chat pass, once a person unlocks it, includes about 20. Paid answers are general guidance, not an FPA ruling.</p>
+ <p class="lede">Free registration includes 3 questions. A 24-hour chat pass, once a person unlocks it, stays open for 24 hours with a fair-use cap of 50 questions. A chat pass without a clock is about 20 questions. Paid answers are general guidance, not an FPA ruling.</p>
  <div class="midrib dot" aria-hidden="true"></div>
  <p class="meta" data-pilot-status>No test registration in this browser yet.</p>
 </div>
@@ -50,6 +50,17 @@
    <span class="count"><span id="q-asked">0</span> of <span id="q-allowed">3</span></span>
    <p><span id="q-left">3</span> left. This count is questions, not tokens.</p>
   </div>
+  <div id="day-pass" class="q-meter day-meter" hidden>
+   <span class="kicker" id="day-kicker">24-hour chat pass</span>
+   <span class="count" id="day-time">24h 0m 0s</span>
+   <p>Time left. Questions left: <strong id="day-q-left">50</strong> of <span id="day-q-allowed">50</span>. The 50-question cap is a placeholder Jeff can change. The clock starts when the desk unlocks the order.</p>
+  </div>
+  <div id="day-expired" class="note" hidden>
+   <p>This 24-hour chat pass has expired. The chat is locked again.</p>
+   <p><a class="placeholder-link btn btn-outline" href="index.html#paypal-placeholder-24h">PLACEHOLDER PayPal link — does not charge</a></p>
+   <button type="button" class="btn btn-green" id="buy-another-pass">Record another placeholder pass</button>
+  </div>
+  <p id="day-capped" class="note" hidden>The 50-question fair-use cap for this 24-hour pass is used up. Time may still be left, and another pass can be recorded after this one expires.</p>
   <p class="guidance">General guidance, not an FPA ruling. This page sends nothing outside the browser.</p>
   <div id="limit-note" class="note" hidden>
    <p>The free question count is used up. A chat pass stays locked until the pilot desk unlocks a placeholder order by hand.</p>

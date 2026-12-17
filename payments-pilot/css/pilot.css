@@ -13,6 +13,8 @@
 
 .q-meter{background:var(--wash);border-left:4px solid var(--accent);padding:14px 16px;border-radius:0 6px 6px 0;margin:0 0 16px}
 .q-meter .count{font:600 clamp(1.8rem,1.2rem + 2vw,2.4rem)/1 var(--sans);color:var(--taro);display:block;margin:.15em 0}
+.day-meter{margin-top:12px}
+.day-meter.is-expired{border-left-color:var(--stone)}
 .q-meter p{margin:0}
 
 .guidance{font:600 .78rem/1.4 var(--sans);letter-spacing:.04em;text-transform:uppercase;color:var(--taro);margin:0 0 8px}
@@ -37,7 +39,8 @@
   .desk th:nth-child(7),.desk td:nth-child(7){width:11%}
   .desk th:nth-child(8),.desk td:nth-child(8){width:9%}
   .desk th:nth-child(9),.desk td:nth-child(9){width:7%}
-  .desk th:nth-child(10),.desk td:nth-child(10){width:8%}
+  .desk th:nth-child(10),.desk td:nth-child(10){width:7%}
+  .desk th:nth-child(11),.desk td:nth-child(11){width:8%}
   .fin th:nth-child(1),.fin td:nth-child(1){width:9%}
   .fin th:nth-child(2),.fin td:nth-child(2){width:11%}
   .fin th:nth-child(3),.fin td:nth-child(3){width:16%}
@@ -46,7 +49,9 @@
   .fin th:nth-child(6),.fin td:nth-child(6){width:12%}
   .fin th:nth-child(7),.fin td:nth-child(7){width:12%}
   .fin th:nth-child(8),.fin td:nth-child(8){width:9%}
-  .fin th:nth-child(9),.fin td:nth-child(9){width:8%}
+  .fin{min-width:1100px;table-layout:auto}
+  .fin th:nth-child(10),.fin td:nth-child(10),
+  .fin th:nth-child(11),.fin td:nth-child(11){white-space:nowrap}
 }
 @media (max-width:899px){
   .pilot-table{min-width:760px}
