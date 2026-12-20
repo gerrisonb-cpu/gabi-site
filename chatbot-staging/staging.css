@@ -1,0 +1,105 @@
+/* Chatbot Activation staging pages. Uses the gabi.ph tokens in site.css. */
+
+.preview-banner{
+  margin:0;
+  padding:8px 20px;
+  background:var(--wash);
+  color:var(--soil);
+  font:500 .8rem/1.45 var(--sans);
+  text-align:center;
+  border-bottom:1px solid var(--stone);
+}
+.page-chatbot .hero h1{max-width:18ch}
+@media (min-width:700px){
+  .page-chatbot .hero-panel{padding-right:96px}
+}
+.page-chatbot .hero a:not(.btn){color:#fff;font-weight:600}
+.page-chatbot .actions{max-width:100%}
+.page-chatbot .actions .btn,.page-chatbot .subscribe button.btn{
+  max-width:100%;
+  white-space:normal;
+  text-align:center;
+  box-sizing:border-box;
+}
+.price-figure{
+  font:600 clamp(2rem,1.4rem + 2vw,2.6rem)/1 var(--sans);
+  color:var(--taro);
+  letter-spacing:-.02em;
+  margin:0 0 .35em;
+}
+.price-figure span{display:block;margin-top:8px;font:500 .95rem/1.4 var(--sans);color:var(--soil);letter-spacing:0}
+.pay-badges{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin:12px 0 0;padding:0}
+.pay-badges li{
+  font:600 .82rem/1 var(--sans);
+  color:var(--ink);
+  background:var(--card);
+  border:1px solid var(--stone);
+  border-radius:99px;
+  padding:8px 12px;
+}
+.hero-panel .pay-badges li{background:var(--wash)}
+.pack-steps{list-style:none;margin:0;padding:0;display:grid;gap:14px}
+.pack-steps li{
+  background:var(--card);
+  border:1px solid var(--stone);
+  border-radius:6px;
+  padding:16px 16px 14px 64px;
+  position:relative;
+}
+.pack-steps li b{
+  position:absolute;left:16px;top:14px;
+  font:700 1.4rem/1 var(--sans);color:var(--olive);
+}
+.pack-steps strong{font-family:var(--sans);display:block;margin-bottom:4px}
+.pack-steps p{margin:0}
+@media (min-width:800px){
+  .pack-steps{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+.scope-grid{display:grid;gap:16px}
+@media (min-width:800px){.scope-grid{grid-template-columns:1fr 1fr}}
+.receipt{width:100%;border-collapse:collapse;font-family:var(--sans);margin:8px 0 0}
+.receipt th,.receipt td{padding:8px 0;vertical-align:baseline;overflow-wrap:anywhere}
+.receipt th{text-align:left;font-weight:500;color:var(--soil)}
+.receipt td{text-align:right;font-variant-numeric:tabular-nums}
+.receipt tr.total th,.receipt tr.total td{border-top:2px solid var(--accent);font-weight:600;color:var(--ink);padding-top:12px}
+.field-error{color:var(--red);font:500 .85rem/1.4 var(--sans);margin:0;min-height:0}
+.field-error:empty{display:none}
+.form-alert{margin:0}
+.activate-grid,.quote-grid{display:grid;gap:20px}
+@media (min-width:980px){
+  .activate-grid{grid-template-columns:minmax(0,1.25fr) minmax(280px,.75fr);align-items:start}
+  .activate-grid .summary-card{position:sticky;top:16px}
+}
+.summary-card dl{margin:12px 0 0}
+.summary-card dt{font:600 .72rem/1.3 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--ring);margin-top:12px}
+.summary-card dd{margin:2px 0 0}
+.chat-layout{display:grid;gap:16px;padding-bottom:36px}
+@media (min-width:900px){
+  .chat-layout{grid-template-columns:minmax(220px,280px) minmax(0,1fr);align-items:start}
+}
+.chat-side{background:var(--card);border:1px solid var(--stone);border-radius:6px;padding:18px}
+.q-count{font:600 1.05rem/1.35 var(--sans);color:var(--ink);margin:0 0 8px}
+.q-count strong{color:var(--taro);font-size:1.35rem;display:block}
+.chat-log{
+  min-height:280px;
+  max-height:min(52vh,520px);
+  overflow:auto;
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+  padding:16px;
+  background:var(--surface);
+  border:1px solid var(--stone);
+  border-radius:6px;
+}
+.bubble{max-width:min(42rem,100%);padding:12px 14px;border-radius:6px;overflow-wrap:anywhere}
+.bubble p{margin:0}
+.bubble .who{font:600 .72rem/1.2 var(--sans);letter-spacing:.08em;text-transform:uppercase;margin:0 0 6px}
+.bubble .when{font:500 .75rem/1.3 var(--sans);margin:8px 0 0;letter-spacing:0;text-transform:none;opacity:.8}
+.bubble.user{margin-left:auto;background:var(--fill);color:var(--on-fill)}
+.bubble.user .who{color:#CFE3D5}
+.bubble.assistant{background:var(--card);border:1px solid var(--stone)}
+.chat-form textarea{width:100%;max-width:100%}
+.lock-panel{background:var(--wash);border-left:4px solid var(--accent);border-radius:0 6px 6px 0;padding:16px 18px}
+.lock-panel h2{font-size:1.25rem}
+.thanks{background:var(--card);border:1px solid var(--stone);border-left:4px solid var(--accent);border-radius:6px;padding:18px}
