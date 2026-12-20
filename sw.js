@@ -1,13 +1,13 @@
 /* GABI service worker.
-   Documents are network-first. While the visitor is online, the page is loaded
-   with cache: "reload", so neither the browser HTTP cache nor Cache Storage can
-   answer with an older page. A stored copy is used only when the network request
-   fails. Static assets are stale-while-revalidate. CSS and JS already carry a
-   ?v= query, so a publish that bumps it is a new cache key.
-   Cross-origin requests and non-GET requests are not intercepted.
-   Bump CACHE when this strategy changes. Activation deletes every other cache,
-   which drops documents stored under the previous name. */
-var CACHE = "gabi-v2";
+   Documents are network-first and revalidated, so a newly published page — including
+   a new Green Brief — is shown while the visitor is online. A copy is stored only
+   as an offline fallback. Publishing HTML does not require a service-worker change.
+   Static assets are stale-while-revalidate. CSS and JS already carry a ?v= query,
+   so a publish that bumps it is a new cache key.
+   Cross-origin requests (analytics, the sign-up endpoint) and non-GET requests
+   are not intercepted.
+   Bump CACHE when this strategy changes. Activation deletes every other cache. */
+var CACHE = "gabi-v1";
 var PRECACHE = [
   "/",
   "/offline.html",
@@ -87,7 +87,7 @@ function fromCache(request) {
 }
 
 function networkFirst(request) {
-  return fetch(request.url, { cache: "reload", credentials: "same-origin" }).then(function (fresh) {
+  return fetch(request.url, { cache: "no-cache", credentials: "same-origin" }).then(function (fresh) {
     store(request, fresh);
     return fresh;
   }).catch(function () {
