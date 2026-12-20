@@ -1,4 +1,5 @@
-import { receiptLog } from "./time.mjs";
+import { expiresAtFrom } from "./questions.mjs";
+import { formatManila, manilaIsoOffset, receiptLog } from "./time.mjs";
 
 const PAID_TYPES = new Set(["checkout_session.payment.paid", "payment.paid"]);
 const HEX = /^[0-9a-f]+$/i;
@@ -101,6 +102,7 @@ export function planPayment(state, event) {
     return { action: "duplicate", eventId: event.id, order };
   }
   const paidAt = event.paidAt || new Date().toISOString();
+  const expiresAt = expiresAtFrom(paidAt);
   return {
     action: "activate",
     eventId: event.id,
@@ -119,15 +121,21 @@ export function planPayment(state, event) {
       questions_used: 0,
       status: "active",
       activated_at: paidAt,
+      expires_at: expiresAt.toISOString(),
     },
-    receipt: receiptLog(
-      {
-        reference_code: order.reference_code,
-        amount_php: order.amount_php,
-        vatable_sales_php: order.vatable_sales_php,
-        vat_php: order.vat_php,
-      },
-      new Date(paidAt),
-    ),
+    receipt: {
+      ...receiptLog(
+        {
+          reference_code: order.reference_code,
+          amount_php: order.amount_php,
+          vatable_sales_php: order.vatable_sales_php,
+          vat_php: order.vat_php,
+        },
+        new Date(paidAt),
+      ),
+      expires_at: expiresAt.toISOString(),
+      expires_at_manila: formatManila(expiresAt),
+      expires_at_manila_iso: manilaIsoOffset(expiresAt),
+    },
   };
 }

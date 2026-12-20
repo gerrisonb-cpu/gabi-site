@@ -1,5 +1,5 @@
 import { guidanceReply } from "../lib/guidance.mjs";
-import { askQuestion, questionsLabel } from "../lib/questions.mjs";
+import { askQuestion, expiresAtFrom, lockMessage, passState } from "../lib/questions.mjs";
 import { formatManila } from "../lib/time.mjs";
 import { loadSession, saveSession } from "./session.mjs";
 
@@ -8,7 +8,11 @@ const gate = document.querySelector("#chat-gate");
 const log = document.querySelector("#chat-log");
 const form = document.querySelector("#chat-form");
 const lock = document.querySelector("#chat-lock");
+const lockTitle = document.querySelector("#lock-title");
+const lockCopy = document.querySelector("#lock-copy");
+const count = document.querySelector("#q-count");
 const label = document.querySelector("#q-label");
+const validUntil = document.querySelector("#valid-until");
 const error = document.querySelector("#chat-error");
 const params = new URLSearchParams(location.search);
 const reference = params.get("reference") || "";
@@ -16,6 +20,12 @@ const reference = params.get("reference") || "";
 let session = loadSession();
 if (session && reference && session.order.reference_code !== reference) session = null;
 if (session && session.order.status !== "paid") session = null;
+if (session && !session.activation.expires_at) {
+  const start = session.activation.activated_at || session.order.paid_at || new Date().toISOString();
+  session.activation.activated_at = start;
+  session.activation.expires_at = expiresAtFrom(start).toISOString();
+  saveSession(session);
+}
 
 function stamp(iso) {
   const date = iso ? new Date(iso) : new Date();
@@ -42,15 +52,25 @@ function render() {
   if (gate) gate.hidden = open;
   if (app) app.hidden = !open;
   if (!open) return;
-  const locked = session.activation.status === "locked" || session.activation.questions_used >= session.activation.questions_limit;
-  if (label) label.textContent = questionsLabel(session.activation);
-  if (form) form.hidden = locked;
-  if (lock) lock.hidden = !locked;
+  const now = new Date();
+  const state = passState(session.activation, now);
+  const notice = state.locked ? lockMessage(session.activation, now) : null;
+  if (count) count.hidden = !state.showQuestions;
+  if (label && state.label) label.textContent = state.label;
+  if (validUntil && session.activation.expires_at) {
+    const when = formatManila(new Date(session.activation.expires_at));
+    validUntil.textContent = state.expired ? `Ended ${when}` : `Valid until ${when}`;
+  }
+  if (form) form.hidden = state.locked;
+  if (lock) lock.hidden = !state.locked;
+  if (notice && lockTitle) lockTitle.textContent = notice.title;
+  if (notice && lockCopy) lockCopy.textContent = notice.body;
   log.replaceChildren();
+  const until = session.activation.expires_at ? formatManila(new Date(session.activation.expires_at)) : "";
   if (!session.messages.length) {
     addBubble(
       "assistant",
-      "Ask a general question about FPA pesticide or fertilizer registration in the Philippines. This pack includes 50 questions. Answers are general information, not an FPA or FDA ruling.",
+      `Ask a general question about FPA pesticide or fertilizer registration in the Philippines. This 30-day pass includes up to 50 questions and is valid until ${until}, whichever comes first. Answers are general information, not an FPA or FDA ruling.`,
       session.order.paid_at,
     );
   }
@@ -65,10 +85,10 @@ if (form) {
     event.preventDefault();
     if (!session) return;
     const field = form.elements.namedItem("question");
-    const result = askQuestion(session.activation, field.value);
+    const result = askQuestion(session.activation, field.value, new Date());
     if (!result.ok) {
       if (error) error.textContent = result.error;
-      if (result.reason === "locked") {
+      if (result.reason === "expired" || result.reason === "cap" || result.reason === "closed") {
         session.activation = result.activation;
         saveSession(session);
         render();

@@ -9,7 +9,7 @@
   text-align:center;
   border-bottom:1px solid var(--stone);
 }
-.page-chatbot .hero h1{max-width:18ch}
+.page-chatbot .hero h1{max-width:16em}
 @media (min-width:700px){
   .page-chatbot .hero-panel{padding-right:96px}
 }

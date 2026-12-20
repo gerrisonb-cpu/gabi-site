@@ -132,5 +132,12 @@ Deno.serve(async (req: Request) => {
   }
 
   console.log(JSON.stringify({ result: "activated", payment_method: parsed.paymentMethod || null, ...plan.receipt }));
-  return json({ received: true, activated: true, reference_code: claimed.reference_code }, 200);
+  return json({
+    received: true,
+    activated: true,
+    reference_code: claimed.reference_code,
+    expires_at: plan.activation.expires_at,
+    expires_at_manila: plan.receipt.expires_at_manila,
+    expires_at_manila_iso: plan.receipt.expires_at_manila_iso,
+  }, 200);
 });

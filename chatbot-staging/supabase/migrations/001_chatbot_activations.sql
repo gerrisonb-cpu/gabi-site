@@ -1,4 +1,4 @@
--- Chatbot Activation (one-time, VAT-inclusive PHP 499.00, 50 questions).
+-- 30-Day Chatbot Pass (VAT-inclusive PHP 499.00, 30 days or 50 questions, no auto-renewal).
 -- Apply with the Supabase CLI against the staging project only.
 -- anon and authenticated have no privileges. The edge functions use the service role.
 -- Timestamps are timestamptz. Receipts are formatted in Asia/Manila (UTC+8) by the webhook.
@@ -53,7 +53,11 @@ create table public.chatbot_activations (
   questions_used integer not null default 0,
   status text not null default 'active',
   activated_at timestamptz not null default now(),
+  -- A column default cannot reference activated_at. The trigger below sets
+  -- expires_at to activated_at + interval '30 days' when the insert omits it.
+  expires_at timestamptz not null,
   constraint chatbot_activations_order_unique unique (order_id),
+  constraint chatbot_activations_expires_chk check (expires_at = activated_at + interval '30 days'),
   constraint chatbot_activations_limit_chk check (questions_limit = 50),
   constraint chatbot_activations_used_chk check (questions_used >= 0 and questions_used <= questions_limit),
   constraint chatbot_activations_status_chk check (status in ('active', 'locked', 'revoked')),
@@ -95,6 +99,9 @@ returns trigger
 language plpgsql
 as $$
 begin
+  if new.expires_at is null then
+    new.expires_at := new.activated_at + interval '30 days';
+  end if;
   if new.questions_used >= new.questions_limit and new.status = 'active' then
     new.status := 'locked';
   end if;

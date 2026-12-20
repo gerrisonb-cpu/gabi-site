@@ -1,5 +1,5 @@
 import { offerAmounts } from "../lib/money.mjs";
-import { freshActivation } from "../lib/questions.mjs";
+import { expiresAtFrom, freshActivation } from "../lib/questions.mjs";
 import { makeReference } from "../lib/token.mjs";
 
 export const SESSION_KEY = "gabi-chatbot-session";
@@ -40,15 +40,22 @@ export function beginSession(input, mode, now = new Date()) {
       status: paid ? "paid" : "pending",
       paid_at: paid ? now.toISOString() : null,
     },
-    activation: freshActivation(),
+    activation: freshActivation(now),
     messages: [],
   });
 }
 
 export function markPaid(session, paidAt) {
   const at = paidAt || new Date().toISOString();
+  const start = new Date(at);
   return saveSession({
     ...session,
     order: { ...session.order, status: "paid", paid_at: at },
+    activation: {
+      ...session.activation,
+      activated_at: start.toISOString(),
+      expires_at: expiresAtFrom(start).toISOString(),
+      status: (session.activation.questions_used || 0) >= (session.activation.questions_limit || 50) ? "locked" : "active",
+    },
   });
 }

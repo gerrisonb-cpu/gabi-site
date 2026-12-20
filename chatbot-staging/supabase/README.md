@@ -1,6 +1,6 @@
-# Chatbot Activation — staging backend
+# 30-Day Chatbot Pass — staging backend
 
-One product: **Chatbot Activation**, PHP 499.00 VAT-inclusive (vatable sales PHP 445.54 + VAT PHP 53.46), 50 questions.
+One product: **30-Day Chatbot Pass**, PHP 499.00 VAT-inclusive (vatable sales PHP 445.54 + VAT PHP 53.46). Valid for 30 days or 50 questions, whichever comes first. One-time payment, no auto-renewal.
 
 PayMongo Checkout is created for **QR Ph** plus **GCash**, **Maya** (`paymaya`), and **GrabPay** (`grab_pay`). QR Ph is what covers GoTyme, Maya, GrabPay, SPayLater, and 30+ Philippine banks. No secret belongs in this repository.
 
@@ -54,7 +54,7 @@ Optional: `PUBLIC_BASE_URL` (default `https://gabi.ph`). Success and cancel URLs
 
 ## What the webhook does
 
-`paymongo-webhook` reads the raw body, checks `Paymongo-Signature` (`t=<unix>,te=<test>,li=<live>` over `${t}.${rawBody}`), and ignores anything that is not a paid event. A paid order is claimed with `status = pending` so a second delivery does not open a second 50-question pack. The activation row stores a SHA-256 of a random token, `questions_limit` 50, and `questions_used` 0. The log line uses Manila time (`Asia/Manila`, UTC+8) and the VAT-inclusive breakdown.
+`paymongo-webhook` reads the raw body, checks `Paymongo-Signature` (`t=<unix>,te=<test>,li=<live>` over `${t}.${rawBody}`), and ignores anything that is not a paid event. A paid order is claimed with `status = pending` so a second delivery does not open a second pass. The activation row stores a SHA-256 of a random token, `questions_limit` 50, `questions_used` 0, and `expires_at` at `activated_at` plus 30 days. The log line uses Manila time (`Asia/Manila`, UTC+8), the VAT-inclusive breakdown, and the Manila expiry.
 
 ## Local function serve
 

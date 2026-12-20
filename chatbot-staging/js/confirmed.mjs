@@ -1,3 +1,4 @@
+import { questionsLabel } from "../lib/questions.mjs";
 import { formatManila } from "../lib/time.mjs";
 import { loadSession, markPaid } from "./session.mjs";
 
@@ -39,6 +40,8 @@ if (!session || !root) {
   set("ref-vat", `PHP ${order.vat_php}`);
   set("ref-total", `PHP ${order.amount_php}`);
   set("ref-paid", paid);
+  set("ref-questions", questionsLabel(session.activation));
+  set("ref-until", session.activation.expires_at ? formatManila(new Date(session.activation.expires_at)) : "—");
   const chat = document.getElementById("open-chat");
   if (chat) chat.href = `chat.html?reference=${encodeURIComponent(order.reference_code)}`;
 }
