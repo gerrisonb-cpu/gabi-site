@@ -1,6 +1,6 @@
 # 30-Day Chatbot Pass — staging backend
 
-One product: **30-Day Chatbot Pass**, PHP 499.00 VAT-inclusive (vatable sales PHP 445.54 + VAT PHP 53.46). Valid for 30 days or 50 questions, whichever comes first. One-time payment, no auto-renewal.
+One product: **30-Day Chatbot Pass**, PHP 499.00 VAT-inclusive (vatable sales PHP 445.54 + VAT PHP 53.46). Valid for 30 days or 50 messages, whichever comes first. One-time payment, no auto-renewal. The PHP 499 may be credited toward one formal engagement signed within 90 days. It does not stack.
 
 PayMongo Checkout is created for **QR Ph** plus **GCash**, **Maya** (`paymaya`), and **GrabPay** (`grab_pay`). QR Ph is what covers GoTyme, Maya, GrabPay, SPayLater, and 30+ Philippine banks. No secret belongs in this repository.
 

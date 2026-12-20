@@ -45,10 +45,15 @@
    <span class="kicker">Full service · Free to request</span>
    <h1>Request a Full-Service FPA Quotation</h1>
    <div class="midrib dot" aria-hidden="true"></div>
-   <p class="lede">Tell us the product. There is no fee on this form, and it does not open a payment page. For general questions, the <a href="activate.html">30-Day Chatbot Pass is PHP 499</a>. It does not renew on its own.</p>
+   <p class="lede">Tell us the product. There is no fee on this form, and it does not open a payment page. The PHP 499 pass fee may be credited toward a formal GABI engagement signed within 90 days of purchase (1 pass max per engagement, non-stackable). For general orientation, the <a href="activate.html">30-Day Chatbot Pass is PHP 499</a>. It does not renew on its own.</p>
   </section>
   <div class="quote-grid" style="padding-bottom:56px;max-width:760px">
    <div class="subscribe">
+    <div class="note" id="pass-ref" hidden>
+     <p id="pass-ref-label">Pass reference</p>
+     <p class="price-figure" style="font-size:1.35rem"><input id="pass_reference" name="pass_reference" type="text" readonly></p>
+     <p class="form-note">This code is carried with the request so GABI can check the 90-day credit. The request itself is free.</p>
+    </div>
     <form id="quote-form" novalidate>
      <p class="form-alert" data-error-summary role="alert"></p>
      <label for="customer_name">Name <em class="req">required</em>
@@ -73,6 +78,7 @@
     <div class="thanks" id="quote-thanks" hidden>
      <h2>Request saved</h2>
      <p>Thank you, <span id="quote-name"></span>. Your quotation request is recorded on this device.</p>
+     <p class="form-note" id="quote-ref" hidden></p>
      <p class="form-note" id="quote-when"></p>
      <div class="actions">
       <a class="btn btn-outline" href="../index.html">GABI homepage</a>

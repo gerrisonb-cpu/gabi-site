@@ -26,7 +26,7 @@ export function buildCheckoutBody({ reference, customer, successUrl, cancelUrl }
             amount: AMOUNT_CENTAVOS,
             name: "30-Day Chatbot Pass",
             quantity: 1,
-            description: "Valid for 30 days or 50 questions, whichever comes first. VAT-inclusive total PHP 499.00 (vatable sales PHP 445.54, VAT PHP 53.46). No auto-renewal.",
+            description: "Valid for 30 days or 50 messages, whichever comes first. VAT-inclusive total PHP 499.00 (vatable sales PHP 445.54, VAT PHP 53.46). No auto-renewal.",
           },
         ],
         payment_method_types: PAYMENT_METHOD_TYPES.slice(),

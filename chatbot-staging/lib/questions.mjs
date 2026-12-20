@@ -5,6 +5,7 @@ export {
   freshActivation,
   questionsRemaining,
   questionsLabel,
+  bundleHeadsUp,
   isExpired,
   isCapReached,
   passState,

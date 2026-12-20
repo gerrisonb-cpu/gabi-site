@@ -61,7 +61,7 @@ export function validateQuote(input) {
 
 export function validateChatMessage(content) {
   const message = text(content);
-  if (!message) return { ok: false, error: "Enter a question." };
-  if (message.length > 2000) return { ok: false, error: "Keep the question under 2,000 characters." };
+  if (!message) return { ok: false, error: "Enter a message." };
+  if (message.length > 2000) return { ok: false, error: "Keep the message under 2,000 characters." };
   return { ok: true, message };
 }

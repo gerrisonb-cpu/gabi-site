@@ -44,4 +44,7 @@ if (!session || !root) {
   set("ref-until", session.activation.expires_at ? formatManila(new Date(session.activation.expires_at)) : "—");
   const chat = document.getElementById("open-chat");
   if (chat) chat.href = `chat.html?reference=${encodeURIComponent(order.reference_code)}`;
+  document.querySelectorAll("[data-quote]").forEach((link) => {
+    link.href = `quote.html?reference=${encodeURIComponent(order.reference_code)}`;
+  });
 }

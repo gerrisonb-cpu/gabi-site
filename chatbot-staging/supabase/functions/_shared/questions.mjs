@@ -29,7 +29,16 @@ export function questionsRemaining(activation) {
 }
 
 export function questionsLabel(activation) {
-  return `${questionsRemaining(activation)} of ${activation.questions_limit}`;
+  return `${questionsRemaining(activation)} of ${activation.questions_limit} messages left`;
+}
+
+/** Heads-up while the pass is open and 10, 9, … or 1 messages remain. */
+export function bundleHeadsUp(activation, now = new Date()) {
+  const state = passState(activation, now);
+  if (state.locked) return null;
+  const left = questionsRemaining(activation);
+  if (left < 1 || left > 10) return null;
+  return "10 or fewer messages left. Put follow-up points in this one message so the reply can cover them together.";
 }
 
 export function isExpired(activation, now = new Date()) {
@@ -72,26 +81,26 @@ export function lockMessage(activation, now = new Date()) {
   if (!state.locked) return null;
   const until = activation.expires_at ? formatManila(new Date(activation.expires_at)) : "";
   if (state.reason === "expired") {
-    const alsoCap = state.capReached ? " The 50 questions were used as well." : "";
+    const alsoCap = state.capReached ? " The 50 messages were used as well." : "";
     return {
       reason: "expired",
       title: "This 30-day pass has ended",
-      body: `It was valid until ${until}.${alsoCap} Buy another 30-day pass for PHP 499, or request a free full-service FPA quotation. One-time payment, no auto-renewal.`,
+      body: `It was valid until ${until}.${alsoCap} Buy another 30-day pass for PHP 499, or request a free full-service FPA quotation. One-time payment, no auto-renewal. The PHP 499 pass fee may be credited toward a formal GABI engagement signed within 90 days of purchase (1 pass max per engagement, non-stackable).`,
       showQuestions: false,
     };
   }
   return {
     reason: state.reason,
-    title: "0 of 50 — the question limit is reached",
-    body: `You have used all 50 questions. This window runs until ${until}, and no questions remain. Buy another 30-day pass for PHP 499, or request a free full-service FPA quotation. One-time payment, no auto-renewal.`,
+    title: "0 of 50 messages left — the message limit is reached",
+    body: `You have used all 50 messages. This window runs until ${until}, and no messages remain. Buy another 30-day pass for PHP 499, or request a free full-service FPA quotation. One-time payment, no auto-renewal. The PHP 499 pass fee may be credited toward a formal GABI engagement signed within 90 days of purchase (1 pass max per engagement, non-stackable).`,
     showQuestions: true,
   };
 }
 
 /**
- * Accept one customer question.
- * A blank message does not consume a question.
- * The pass locks when the 30-day window has ended or the 50th question is used.
+ * Accept one customer message.
+ * A blank send does not count. One non-blank user message that receives a reply counts as one.
+ * The pass locks when the 30-day window has ended or the 50th message is used.
  */
 export function askQuestion(activation, content, now = new Date()) {
   const checked = validateChatMessage(content);

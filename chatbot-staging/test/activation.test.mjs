@@ -6,7 +6,9 @@ import test from "node:test";
 
 import { buildCheckoutBody, PAYMENT_METHOD_TYPES } from "../lib/checkout.mjs";
 import { offerAmounts, phpDecimal, vatFromInclusiveCentavos } from "../lib/money.mjs";
-import { askQuestion, expiresAtFrom, freshActivation, isExpired, lockMessage, passState, questionsLabel } from "../lib/questions.mjs";
+import { guidanceReply, SYSTEM_PROMPT } from "../lib/guidance.mjs";
+import { askQuestion, bundleHeadsUp, expiresAtFrom, freshActivation, isExpired, lockMessage, passState, questionsLabel } from "../lib/questions.mjs";
+import { formatTranscript } from "../lib/transcript.mjs";
 import { formatManila, manilaIsoOffset, receiptLog } from "../lib/time.mjs";
 import { validateActivation, validateChatMessage, validateQuote } from "../lib/validate.mjs";
 import { parsePaymongoEvent, planPayment, verifyPaymongoSignature } from "../lib/webhook.mjs";
@@ -67,7 +69,7 @@ test("checkout charges 49900 centavos on QR Ph and the e-wallet rails", () => {
 
 test("50 questions are accepted and the next one locks at 0 of 50", () => {
   let activation = freshActivation();
-  assert.equal(questionsLabel(activation), "50 of 50");
+  assert.equal(questionsLabel(activation), "50 of 50 messages left");
   const blank = askQuestion(activation, "   \n  ");
   assert.equal(blank.ok, false);
   assert.equal(blank.reason, "blank");
@@ -79,11 +81,11 @@ test("50 questions are accepted and the next one locks at 0 of 50", () => {
     assert.equal(step.locked, false);
     activation = step.activation;
   }
-  assert.equal(questionsLabel(activation), "1 of 50");
+  assert.equal(questionsLabel(activation), "1 of 50 messages left");
   const last = askQuestion(activation, "Question 50");
   assert.equal(last.ok, true);
   assert.equal(last.locked, true);
-  assert.equal(last.label, "0 of 50");
+  assert.equal(last.label, "0 of 50 messages left");
   activation = last.activation;
   assert.equal(activation.status, "locked");
   assert.equal(activation.questions_used, 50);
@@ -92,7 +94,7 @@ test("50 questions are accepted and the next one locks at 0 of 50", () => {
   assert.equal(blocked.ok, false);
   assert.equal(blocked.reason, "cap");
   assert.equal(blocked.activation.questions_used, 50);
-  assert.equal(questionsLabel(blocked.activation), "0 of 50");
+  assert.equal(questionsLabel(blocked.activation), "0 of 50 messages left");
 });
 
 test("a pass expires 30 days after activation, shown in Philippine time", () => {
@@ -104,7 +106,7 @@ test("a pass expires 30 days after activation, shown in Philippine time", () => 
   assert.equal(activation.expires_at, "2027-01-19T07:39:00.000Z");
   const open = passState(activation, new Date("2027-01-19T07:38:59.000Z"));
   assert.equal(open.locked, false);
-  assert.equal(open.label, "50 of 50");
+  assert.equal(open.label, "50 of 50 messages left");
   const ended = passState(activation, expires);
   assert.equal(ended.reason, "expired");
   assert.equal(ended.showQuestions, false);
@@ -135,7 +137,7 @@ test("the 50th question locks the pass while days remain", () => {
   assert.equal(last.ok, true);
   assert.equal(last.locked, true);
   assert.equal(last.reason, "cap");
-  assert.equal(last.label, "0 of 50");
+  assert.equal(last.label, "0 of 50 messages left");
   const blocked = askQuestion(last.activation, "Question 51", now);
   assert.equal(blocked.ok, false);
   assert.equal(blocked.reason, "cap");
@@ -277,6 +279,52 @@ test("forms reject blank and whitespace-only submissions", () => {
   assert.equal(ready.value.customer_name, "Ana Cruz");
   assert.equal(validateChatMessage("  ").ok, false);
   assert.equal(validateChatMessage("What is an EUP?").ok, true);
+  assert.equal(validateChatMessage("  ").error, "Enter a message.");
+});
+
+test("10 or fewer messages left shows a bundle heads-up, and a blank send does not count", () => {
+  const start = new Date("2026-12-20T07:39:00.000Z");
+  const now = new Date("2026-12-21T00:00:00.000Z");
+  const eleven = { ...freshActivation(start), questions_used: 39 };
+  const ten = { ...freshActivation(start), questions_used: 40 };
+  const one = { ...freshActivation(start), questions_used: 49 };
+  assert.equal(bundleHeadsUp(eleven, now), null);
+  assert.match(bundleHeadsUp(ten, now), /10 or fewer messages left/);
+  assert.match(bundleHeadsUp(one, now), /one message/);
+  const expired = { ...ten, expires_at: "2026-12-20T00:00:00.000Z" };
+  assert.equal(bundleHeadsUp(expired, now), null);
+  const blank = askQuestion(ten, "   ", now);
+  assert.equal(blank.ok, false);
+  assert.equal(blank.activation.questions_used, 40);
+  const sent = askQuestion(ten, "List the steps and the documents.", now);
+  assert.equal(sent.ok, true);
+  assert.equal(sent.activation.questions_used, 41);
+});
+
+test("the transcript stays formatted for copy after the pass locks", () => {
+  const text = formatTranscript({
+    reference: "GABI-20261220-AB3K",
+    validUntil: "19 January 2027, 3:39 pm (Philippine time)",
+    messages: [
+      { role: "user", content: "What documents does an EUP need?", at: "20 December 2026, 4:14 pm (Philippine time)" },
+      { role: "assistant", content: "Steps\n1. File the permit.", at: "20 December 2026, 4:14 pm (Philippine time)" },
+    ],
+  });
+  assert.match(text, /Reference: GABI-20261220-AB3K/);
+  assert.match(text, /You — 20 December 2026/);
+  assert.match(text, /GABI — 20 December 2026/);
+  assert.match(text, /What documents does an EUP need/);
+});
+
+test("a reply states steps, documents, timelines, and caveats in one message", () => {
+  assert.match(SYSTEM_PROMPT, /Steps, Documents, Timelines, Caveats/);
+  const reply = guidanceReply("What is an EUP for a new pesticide, which documents are needed, and how long does it take?");
+  assert.match(reply, /^Steps\n1\. /);
+  assert.match(reply, /Documents\n-/);
+  assert.match(reply, /Timelines\n/);
+  assert.match(reply, /does not promise a number of days/);
+  assert.match(reply, /Caveats\n-/);
+  assert.match(reply, /Experimental Use Permit/);
 });
 
 test("Manila time is UTC+8, not a raw Zulu timestamp", () => {
@@ -318,15 +366,21 @@ test("customer pages hide staff tools and keep the single offer", async () => {
     }
   }
   const landing = await readFile(path.join(root, "index.html"), "utf8");
-  for (const phrase of ["30-Day Chatbot Pass", "PHP 499", "PHP 499.00", "PHP 445.54", "PHP 53.46", "whichever comes first", "no auto-renewal", "QR Ph", "GCash", "GoTyme", "Maya", "GrabPay", "SPayLater", "Request a Full-Service FPA Quotation", "../index.html", "../services.html", "../disclaimer.html"]) {
+  for (const phrase of ["30-Day Chatbot Pass", "50 messages", "PHP 499", "PHP 499.00", "PHP 445.54", "PHP 53.46", "whichever comes first", "no auto-renewal", "90 days of purchase", "1 pass max per engagement, non-stackable", "QR Ph", "GCash", "GoTyme", "Maya", "GrabPay", "SPayLater", "Request a Full-Service FPA Quotation", "../index.html", "../services.html", "../disclaimer.html"]) {
     assert.equal(landing.includes(phrase), true, phrase);
   }
   const confirmed = await readFile(path.join(root, "confirmed.html"), "utf8");
   assert.equal(confirmed.includes("Payment Received — Your Chatbot Is Active"), true);
   const chat = await readFile(path.join(root, "chat.html"), "utf8");
-  assert.equal(chat.includes("50 of 50"), true);
-  assert.equal(chat.includes("0 of 50"), true);
+  assert.equal(chat.includes("50 of 50 messages left"), true);
+  assert.equal(chat.includes("0 of 50 messages left"), true);
+  assert.equal(chat.includes("Copy transcript"), true);
   assert.equal(chat.includes("../disclaimer.html"), true);
+  const quote = await readFile(path.join(root, "quote.html"), "utf8");
+  const credit = "1 pass max per engagement, non-stackable";
+  assert.equal(quote.includes(credit), true);
+  assert.equal(confirmed.includes(credit), true);
+  assert.equal(quote.includes("pass_reference"), true);
   const sql = await readFile(path.join(root, "supabase/migrations/001_chatbot_activations.sql"), "utf8");
   for (const table of ["chatbot_orders", "chatbot_activations", "chatbot_messages", "quote_requests"]) {
     assert.equal(sql.includes(table), true);

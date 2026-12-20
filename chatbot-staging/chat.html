@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>Chatbot | GABI 30-Day Pass</title>
-<meta name="description" content="GABI 30-Day Chatbot Pass. Valid for 30 days or up to 50 questions, whichever comes first. Not an FPA or FDA ruling.">
+<meta name="description" content="GABI 30-Day Chatbot Pass. Valid for 30 days or up to 50 messages, whichever comes first. Not an FPA or FDA ruling.">
 <link rel="canonical" href="https://gabi.ph/chatbot-staging/chat.html">
 <meta name="theme-color" content="#066839">
 <link rel="icon" href="../favicon.ico" sizes="any">
@@ -45,7 +45,7 @@
    <span class="kicker">30-Day Chatbot Pass</span>
    <h1>Buy a pass to open the chat</h1>
    <div class="midrib dot" aria-hidden="true"></div>
-   <p class="lede">30-Day Chatbot Pass — PHP 499 (VAT-inclusive). Valid for 30 days or up to 50 questions, whichever comes first. One-time payment — no auto-renewal. A full-service quotation stays free.</p>
+   <p class="lede">30-Day Chatbot Pass — PHP 499 (VAT-inclusive). Valid for 30 days or up to 50 messages, whichever comes first. One-time payment — no auto-renewal. A full-service quotation stays free.</p>
    <div class="actions">
     <a class="btn btn-green" href="activate.html">Buy a 30-day pass — PHP 499</a>
     <a class="btn btn-outline" href="quote.html">Request a Full-Service FPA Quotation</a>
@@ -58,26 +58,31 @@
    <div class="midrib" aria-hidden="true"></div>
    <div class="chat-layout">
     <aside class="chat-side">
-     <p class="q-count" id="q-count">Questions left <strong id="q-label">50 of 50</strong></p>
+     <p class="q-count" id="q-count"><strong id="q-label">50 of 50 messages left</strong></p>
+     <p class="bundle-note" id="bundle-note" hidden>10 or fewer messages left. Put follow-up points in this one message so the reply can cover them together.</p>
      <p class="form-note" id="valid-until">Valid until —</p>
+     <div class="chat-tools">
+      <button type="button" class="btn btn-outline" id="copy-transcript">Copy transcript</button>
+      <p class="form-note" id="copy-status" role="status"></p>
+     </div>
      <p class="form-note">General orientation only. <a href="../disclaimer.html">Read the disclaimer</a>. FPA and FDA decisions rest with those agencies.</p>
      <p class="form-note"><a href="../index.html">GABI homepage</a> · <a href="../services.html">Services</a></p>
     </aside>
     <div>
      <div class="chat-log" id="chat-log" aria-live="polite"></div>
      <form id="chat-form" class="subscribe" style="margin-top:16px" novalidate>
-      <label for="question">Your question
+      <label for="question">Your message
        <textarea id="question" name="question" rows="3" required></textarea>
       </label>
       <p class="field-error" id="chat-error" role="alert"></p>
       <button class="btn btn-green" type="submit">Send</button>
      </form>
      <div class="lock-panel" id="chat-lock" hidden>
-      <h2 id="lock-title">0 of 50 — the question limit is reached</h2>
-      <p id="lock-copy">You have used all 50 questions. Buy another 30-day pass for PHP 499, or request a free full-service FPA quotation. One-time payment, no auto-renewal.</p>
+      <h2 id="lock-title">0 of 50 messages left — the message limit is reached</h2>
+      <p id="lock-copy">You have used all 50 messages. Buy another 30-day pass for PHP 499, or request a free full-service FPA quotation. One-time payment, no auto-renewal. The transcript above stays on this page. The PHP 499 pass fee may be credited toward a formal GABI engagement signed within 90 days of purchase (1 pass max per engagement, non-stackable).</p>
       <div class="actions">
        <a class="btn btn-green" href="activate.html">Buy another 30-day pass — PHP 499</a>
-       <a class="btn btn-outline" href="quote.html">Request a Full-Service FPA Quotation</a>
+       <a class="btn btn-outline" data-quote href="quote.html">Request a Full-Service FPA Quotation</a>
       </div>
      </div>
     </div>
