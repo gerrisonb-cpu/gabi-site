@@ -218,7 +218,7 @@ p{margin:0 0 1em}
   .hero-grid{grid-template-columns:62fr 38fr;min-height:440px}
   .hero-copy{padding:64px 48px 60px 0}
   .hero-panel{margin-left:0;display:flex;flex-direction:column;justify-content:center;padding:40px 32px 28px;margin-right:calc(-1 * (max(0px,(100vw - var(--max))/2) + 32px))}
-  .grid.four{grid-template-columns:repeat(4,1fr)}
+  .grid.four{grid-template-columns:repeat(3,1fr)}
   .midrib-layout{grid-template-columns:38fr 62fr;gap:48px}
   .midrib-layout .side{border-left:0;padding-left:0;border-right:4px solid var(--accent);padding-right:32px}
   .svc{grid-template-columns:38fr 62fr}
