@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en-PH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>TEST · Pilot desk | GABI payments pilot</title>
+<meta name="description" content="Test-only GABI payments pilot. Placeholder prices. Nothing is charged and nothing is sent.">
+<meta name="theme-color" content="#066839">
+<script>
+(function(){try{if(localStorage.getItem("gabi-theme")==="night"){document.documentElement.setAttribute("data-theme","night");var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content","#171E1A")}}catch(e){}})();
+</script>
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="../assets/img/favicon-32.png">
+<link rel="preload" href="../assets/fonts/jost-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../assets/fonts/literata-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/css/fonts.css?v=5">
+<link rel="stylesheet" href="../assets/css/site.css?v=13">
+<link rel="stylesheet" href="css/pilot.css">
+</head>
+<body data-page="admin">
+<a class="skip" href="#main">Skip to content</a>
+<div class="pilot-banner" role="note"><div class="wrap"><strong>TEST BUILD.</strong> This is not the public gabi.ph homepage. Prices and PayPal links are placeholders. This page does not charge anyone and does not send messages outside this browser.</div></div>
+<header class="site-header">
+ <div class="wrap">
+  <a class="brand" href="index.html" aria-label="GABI payments pilot">
+   <picture><source type="image/webp" srcset="../assets/img/gabi-logo-240.webp"><img src="../assets/img/gabi-logo-240.png" width="96" height="110" alt="GABI, Green Action Brigade Inc."></picture>
+   <span class="brand-name">Green Action Brigade Inc.<small>Payments pilot · test build only</small><small class="est">Not the public homepage</small></span>
+  </a>
+  <nav class="nav" aria-label="Pilot"><ul><li><a href="index.html">Pricing</a></li><li><a href="register.html">Register</a></li><li><a href="chat.html">Chat</a></li><li><a href="email.html">Email</a></li><li><a href="quote.html">Quote</a></li><li><a href="admin.html" aria-current="page">Desk</a></li><li><a href="fin.html">Fin</a></li></ul></nav>
+ </div>
+</header>
+<main id="main">
+<div class="wrap page-head">
+ <span class="kicker">Manual unlock · no payment</span>
+ <h1>Pilot desk</h1>
+ <p class="lede">Paid access is unlocked by hand during the pilot. This page lists pending placeholder orders and a manual unlock flag. It does not take a payment, and it is not a lock on the public site.</p>
+ <div class="midrib dot" aria-hidden="true"></div>
+ <p class="meta" data-pilot-status>No test registration in this browser yet.</p>
+</div>
+<div class="wrap section" style="padding-top:0">
+ <div class="subscribe" style="margin-top:0">
+  <label>Person unlocking <span class="req">*</span><input id="staff-name" type="text" autocomplete="name" placeholder="Name of the person at the desk"></label>
+  <p class="form-note">The name is saved only in this browser, so the flag shows who flipped it. There is no password because this is a test note, not an account system.</p>
+ </div>
+ <p id="admin-error" class="note form-error" role="alert" hidden></p>
+ <h2>Sample rows</h2>
+ <p>These people are not customers. Every email ends in example.com. Unlocking a sample row only changes the flag in this browser.</p>
+ <div class="pilot-scroll">
+  <table class="pilot-table desk">
+   <thead><tr><th>Order id</th><th>Name</th><th>Email</th><th>Company</th><th>Tier</th><th>Amount placeholder</th><th>Payment reference</th><th>Status</th><th>Access</th><th>Unlocked</th><th>By hand</th></tr></thead>
+   <tbody id="sample-body"></tbody>
+  </table>
+ </div>
+ <h2>Placeholder orders from this browser</h2>
+ <p id="live-empty">No placeholder order has been recorded in this browser yet.</p>
+ <div class="pilot-scroll">
+  <table class="pilot-table desk">
+   <thead><tr><th>Order id</th><th>Name</th><th>Email</th><th>Company</th><th>Tier</th><th>Amount placeholder</th><th>Payment reference</th><th>Status</th><th>Access</th><th>Unlocked</th><th>By hand</th></tr></thead>
+   <tbody id="live-body"></tbody>
+  </table>
+ </div>
+</div>
+</main>
+<footer class="site-footer">
+ <div class="wrap">
+  <div>
+   <strong>Green Action Brigade Inc.</strong> <span class="est">· Est. 2020</span>
+   <p>Payments pilot, test build. This folder does not replace the public homepage. These pages do not email jeff@gabi.ph.</p>
+  </div>
+  <nav aria-label="Footer"><ul>
+   <li><a href="index.html">Pricing</a></li>
+   <li><a href="register.html">Register</a></li>
+   <li><a href="chat.html">Chat</a></li>
+   <li><a href="email.html">Email</a></li>
+   <li><a href="quote.html">Quote</a></li>
+   <li><a href="admin.html">Pilot desk</a></li>
+   <li><a href="fin.html">Fin daily list</a></li>
+   <li><a href="../disclaimer.html">Public disclaimer</a></li>
+  </ul></nav>
+  <p class="legal">© 2026 Green Action Brigade Inc. Test build. Answers are general guidance, not an FPA ruling. Placeholder prices are not charges. <a href="../disclaimer.html">Public site disclaimer</a>.</p>
+ </div>
+</footer>
+<div class="fab-stack" role="group" aria-label="Page controls">
+<button type="button" class="theme-toggle" data-theme-toggle aria-pressed="false" aria-label="Switch to Night reading mode" title="Switch to Night reading mode"><svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg><svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="currentColor"/><path fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" d="M12 1.75v2.6M12 19.65v2.6M1.75 12h2.6M19.65 12h2.6M4.4 4.4l1.85 1.85M17.75 17.75l1.85 1.85M4.4 19.6l1.85-1.85M17.75 6.25l1.85-1.85"/></svg></button>
+<button type="button" class="home-fab" data-page-scroll="up" aria-label="Page up" title="Page up"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 14 6-6 6 6"/></svg></button>
+<button type="button" class="home-fab" data-page-scroll="down" aria-label="Page down" title="Page down"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 10 6 6 6-6"/></svg></button>
+<a class="home-fab" href="#main" aria-label="Back to top" title="Back to top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/></svg></a>
+</div>
+<script src="js/pilot-logic.js"></script>
+<script src="js/client-stub.js"></script>
+<script src="js/pilot-ui.js"></script>
+<script src="../assets/js/theme.js?v=3" defer></script>
+<script src="../assets/js/page-scroll.js?v=2" defer></script>
+</body>
+</html>
