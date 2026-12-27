@@ -11,7 +11,7 @@ var CACHE = "gabi-v1";
 var PRECACHE = [
   "/",
   "/offline.html",
-  "/assets/css/site.css?v=13",
+  "/assets/css/site.css?v=16",
   "/assets/css/fonts.css?v=5",
   "/assets/js/page-scroll.js?v=2",
   "/assets/js/theme.js?v=3",

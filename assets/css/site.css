@@ -262,6 +262,7 @@ p{margin:0 0 1em}
 .subscribe .consent input{width:18px;height:18px;margin:2px 0 0;flex:none;accent-color:var(--taro)}
 .subscribe button{cursor:pointer;justify-self:start}
 .subscribe .hp{position:absolute!important;left:-9999px;width:1px;height:1px;overflow:hidden}
+.hp{display:none!important}
 .subscribe .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .subscribe form{position:relative}
 .subscribe.compact{border-top:0;border-left:4px solid var(--accent)}
@@ -417,4 +418,22 @@ html[data-theme="night"] .brand picture.is-seasonal img{
   html[data-theme="night"] .brand picture.is-seasonal{background:transparent;box-shadow:none;padding:0}
   .brand picture.is-seasonal img,
   html[data-theme="night"] .brand picture.is-seasonal img{box-shadow:none}
+}
+
+/* First-paint subscription band; keep controls clear of floating page buttons. */
+.sub-top.subscribe{width:calc(100% - 40px);max-width:calc(var(--max) - 40px);margin:16px auto 0;padding:14px 18px;background:var(--wash);border:1px solid var(--stone);border-left:4px solid var(--taro);border-radius:6px}
+.sub-top form{grid-template-columns:minmax(0,1fr) minmax(280px,1fr);gap:10px 20px;align-items:center}
+.sub-top #sub-top-h{margin:0;font:600 1rem/1.35 var(--sans);color:var(--taro)}
+.sub-top-fields{display:flex;gap:8px;min-width:0}
+.sub-top-fields input[type=email]{flex:1;min-width:0;background:var(--card)}
+.sub-top .sub-top-fields button{flex:none;width:auto;min-height:46px;padding:12px 14px}
+.sub-top .consent{grid-column:1/-1;font:400 .8rem/1.45 var(--sans);gap:8px;margin:0}
+@media(min-width:700px){.sub-top.subscribe{width:calc(100% - 64px);max-width:calc(var(--max) - 64px)}}
+@media(max-width:559px){
+ .sub-top.subscribe{width:auto;margin:12px 20px 0;padding:12px 14px}
+ .sub-top form{grid-template-columns:minmax(0,1fr);gap:10px}
+ .sub-top #sub-top-h{font-size:.95rem}
+ .sub-top-fields input[type=email]{padding:10px 8px}
+ .sub-top .consent{padding-right:52px}
+ .sub-top .sub-top-fields button{width:auto;padding:12px 10px}
 }
