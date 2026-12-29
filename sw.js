@@ -7,12 +7,12 @@
    Cross-origin requests (analytics, the sign-up endpoint) and non-GET requests
    are not intercepted.
    Bump CACHE when this strategy changes. Activation deletes every other cache. */
-var CACHE = "gabi-v1";
+var CACHE = "gabi-v2";
 var PRECACHE = [
   "/",
   "/offline.html",
-  "/assets/css/site.css?v=19",
-  "/assets/js/signup.js?v=3",
+  "/assets/css/site.css?v=21",
+  "/assets/js/signup.js?v=4",
   "/assets/css/fonts.css?v=5",
   "/assets/js/page-scroll.js?v=2",
   "/assets/js/theme.js?v=3",

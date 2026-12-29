@@ -68,16 +68,27 @@
           if (done) return; clearTimeout(timer);
           if (j && j.ok) {
             done = true;
+            var redirected = false;
+            var redirectTimer;
+            function redirectOnce() {
+              if (redirected) return;
+              redirected = true;
+              clearTimeout(redirectTimer);
+              location.href = thanks;
+            }
+            redirectTimer = setTimeout(redirectOnce, 500);
             try {
               if (typeof window.gtag === 'function') {
                 var signupPage = form.querySelector('input[type="hidden"][name="signup_page"]');
                 window.gtag('event', 'sign_up', {
                   method: 'green_brief_apps_script',
-                  signup_page: signupPage ? signupPage.value : ''
+                  signup_page: signupPage ? signupPage.value : '',
+                  event_callback: redirectOnce
                 });
+              } else {
+                redirectOnce();
               }
-            } catch (e) {}
-            location.href = thanks;
+            } catch (e) { redirectOnce(); }
             return;
           }
           done = true; reset();
