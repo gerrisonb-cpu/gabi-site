@@ -12,7 +12,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Contact | GABI, Green Action Brigade Inc., Makati City</title>
-<meta name="description" content="Contact Green Action Brigade Inc. (GABI) about FPA product registration: jeff@gabi.ph. 4th Floor Ricogen Building, Aguirre Street, Legaspi Village, Makati City 1203, Philippines.">
+<meta name="description" content="Contact Green Action Brigade Inc. (GABI) about FPA product registration or an FPA License to Operate (LTO): jeff@gabi.ph. 4th Floor Ricogen Building, Aguirre Street, Legaspi Village, Makati City 1203, Philippines.">
 <link rel="canonical" href="https://gabi.ph/contact.html">
 <meta name="theme-color" content="#066839">
 <meta name="mobile-web-app-capable" content="yes">
@@ -22,7 +22,7 @@
 <meta property="og:locale" content="en_PH">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Contact | GABI, Green Action Brigade Inc., Makati City">
-<meta property="og:description" content="Contact Green Action Brigade Inc. (GABI) about FPA product registration: jeff@gabi.ph. 4th Floor Ricogen Building, Aguirre Street, Legaspi Village, Makati City 1203, Philippines.">
+<meta property="og:description" content="Contact Green Action Brigade Inc. (GABI) about FPA product registration or an FPA License to Operate (LTO): jeff@gabi.ph. 4th Floor Ricogen Building, Aguirre Street, Legaspi Village, Makati City 1203, Philippines.">
 <meta property="og:url" content="https://gabi.ph/contact.html">
 <meta property="og:image" content="https://gabi.ph/assets/img/og-default.png">
 <meta property="og:image:width" content="1200">
@@ -30,7 +30,7 @@
 <meta property="og:image:alt" content="GABI logo with the words Green Action Brigade Inc. and a short description">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Contact | GABI, Green Action Brigade Inc., Makati City">
-<meta name="twitter:description" content="Contact Green Action Brigade Inc. (GABI) about FPA product registration: jeff@gabi.ph. 4th Floor Ricogen Building, Aguirre Street, Legaspi Village, Makati City 1203, Philippines.">
+<meta name="twitter:description" content="Contact Green Action Brigade Inc. (GABI) about FPA product registration or an FPA License to Operate (LTO): jeff@gabi.ph. 4th Floor Ricogen Building, Aguirre Street, Legaspi Village, Makati City 1203, Philippines.">
 <meta name="twitter:image" content="https://gabi.ph/assets/img/og-default.png">
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/img/favicon-32.png">
@@ -62,7 +62,7 @@
   <span class="kicker">Contact</span>
   <h1>Talk to GABI</h1>
   <div class="midrib dot" aria-hidden="true"></div>
-  <p class="lede">Email us, or tell us about your product in the form below. We reply by email.</p>
+  <p class="lede">Email us, or tell us what you need in the form below. We reply by email.</p>
  </section>
  <div class="contact-grid has-form" style="padding:12px 0 56px">
   <section class="contact-card" aria-labelledby="c-h">
@@ -87,7 +87,7 @@
    </script>
   </section>
   <section class="subscribe enquiry" aria-labelledby="send-h">
-   <h2 id="send-h">Tell us about your product</h2>
+   <h2 id="send-h">Tell us what you need</h2>
    <p>Fields marked <span class="req">*</span> are required. The more you tell us, the faster we can reply with next steps.</p>
    <form action="https://formsubmit.co/b0a8efc74737ae92e1e23c22b9d89d96" method="POST" accept-charset="UTF-8">
     <input type="hidden" name="_subject" value="New enquiry from gabi.ph"><input type="hidden" name="_template" value="table"><input type="hidden" name="_captcha" value="true"><input type="hidden" name="form" value="contact enquiry"><input type="hidden" name="_next" value="https://gabi.ph/contact-thanks.html" data-next="contact-thanks.html">
@@ -100,7 +100,7 @@
      <label for="enq-country"><span class="lt">Country <span class="req">*</span></span><input id="enq-country" type="text" name="country" required autocomplete="country-name"></label>
      <label class="full" for="enq-phone"><span class="lt">Phone <em>(optional)</em></span><input id="enq-phone" type="tel" name="phone" autocomplete="tel" placeholder="+63 ..."></label>
     </div>
-    <p class="form-sec">About the product</p>
+    <p class="form-sec">About the product or licence</p>
     <div class="sub-grid">
      <label for="enq-product"><span class="lt">Product name <span class="req">*</span></span><input id="enq-product" type="text" name="product_name" required></label>
      <label for="enq-type"><span class="lt">Product type <span class="req">*</span></span><select id="enq-type" name="product_type" required><option value="" selected disabled>Choose one</option><option>Pesticide</option><option>Fertilizer</option><option>Other</option></select></label>
@@ -118,6 +118,7 @@
       <label><input type="checkbox" name="needs" value="EUP"> EUP</label>
       <label><input type="checkbox" name="needs" value="FDA filing"> FDA filing</label>
       <label><input type="checkbox" name="needs" value="Market entry"> Market entry</label>
+      <label><input type="checkbox" name="needs" value="License to Operate (LTO)"> License to Operate (LTO)</label>
       <label><input type="checkbox" name="needs" value="Other"> Other</label>
      </div>
     </fieldset>
@@ -159,6 +160,38 @@ document.querySelectorAll('input[data-next]').forEach(function(i){if(location.pr
 if ("serviceWorker" in navigator) {
   navigator.serviceWorker.register("/sw.js", { scope: "/", updateViaCache: "none" });
 }
+</script>
+<script>
+(function () {
+  var form = document.querySelector('.enquiry form');
+  var needs = form.querySelectorAll('input[name="needs"]');
+  var productNeeds = ['New registration', 'Renewal', 'Label revision', 'EUP', 'FDA filing', 'Market entry'];
+  var fields = ['product_name', 'product_type'].map(function (name) {
+    var input = form.elements.namedItem(name);
+    var label = input.closest('label');
+    var note = document.createElement('em');
+    note.textContent = '(optional for licence enquiries)';
+    note.hidden = true;
+    label.querySelector('.lt').appendChild(note);
+    return { input: input, star: label.querySelector('.req'), note: note };
+  });
+  function updateProductRequirements() {
+    var licence = false, product = false;
+    needs.forEach(function (need) {
+      if (!need.checked) return;
+      if (need.value === 'License to Operate (LTO)') licence = true;
+      if (productNeeds.indexOf(need.value) !== -1) product = true;
+    });
+    var optional = licence && !product;
+    fields.forEach(function (field) {
+      field.input.required = !optional;
+      field.star.hidden = optional;
+      field.note.hidden = !optional;
+    });
+  }
+  needs.forEach(function (need) { need.addEventListener('change', updateProductRequirements); });
+  updateProductRequirements();
+})();
 </script>
 </body>
 </html>
