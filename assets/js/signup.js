@@ -13,11 +13,20 @@
       form.appendChild(el); }
     el.textContent = text;
   }
-  /* Name and Company are required on every sign-up form. Blocks blanks and spaces-only entries
-     before either the Apps Script post or the FormSubmit backup can run. Fields not marked required are left alone. */
+  /* Name, Company and Role are required on every sign-up form. Blocks blanks and spaces-only
+     entries before either the Apps Script post or the FormSubmit backup can run. */
+  function detailMessage(names) {
+    var list = names.length === 1 ? names[0]
+      : names.length === 2 ? names[0] + ' and ' + names[1]
+      : names.slice(0, -1).join(', ') + ' and ' + names[names.length - 1];
+    var tail = names.length === 1 ? 'It is required to subscribe.'
+      : names.length === 2 ? 'Both are required to subscribe.'
+      : 'All are required to subscribe.';
+    return 'Please enter your ' + list + '. ' + tail;
+  }
   function checkRequiredDetails(form) {
     var missing = [];
-    ['name', 'company'].forEach(function (n) {
+    ['name', 'company', 'role'].forEach(function (n) {
       var el = form.querySelector('input[name="' + n + '"]');
       if (!el || !el.required) return;
       var empty = !el.value || !el.value.trim();
@@ -25,12 +34,11 @@
       if (empty) missing.push(el);
     });
     if (!missing.length) return true;
-    msg(form, missing.length === 2 ? 'Please enter your name and company. Both are required to subscribe.'
-      : 'Please enter your ' + missing[0].name + '. It is required to subscribe.');
+    msg(form, detailMessage(missing.map(function (el) { return el.name; })));
     missing[0].focus({ preventScroll: true });
     return false;
   }
-  Array.prototype.forEach.call(document.querySelectorAll('form[data-gb-signup] input[required][name="name"], form[data-gb-signup] input[required][name="company"]'), function (el) {
+  Array.prototype.forEach.call(document.querySelectorAll('form[data-gb-signup] input[required][name="name"], form[data-gb-signup] input[required][name="company"], form[data-gb-signup] input[required][name="role"]'), function (el) {
     el.addEventListener('input', function () { el.setCustomValidity(''); });
     /* An empty required field stops the submit event, so show the clear message from the invalid event. */
     el.addEventListener('invalid', function (e) { e.preventDefault(); checkRequiredDetails(el.form); });
