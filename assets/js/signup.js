@@ -5,7 +5,7 @@
    3. If the script says the details are wrong, shows a clear message on the page. */
 (function () {
   var ENDPOINT = 'https://script.google.com/macros/s/AKfycby6o099ajBV-90b-fE3juAy6t1rq8SMbyCADXhZnlw_SPbbLCCrx2-S-zWsHzRvp28E/exec';
-  if (ENDPOINT.indexOf('https://script.google.com/') !== 0 || !window.fetch || !window.FormData) return;
+  var canPost = ENDPOINT.indexOf('https://script.google.com/') === 0 && window.fetch && window.FormData;
   function msg(form, text) {
     var el = form.querySelector('.gb-msg');
     if (!el) { el = document.createElement('p'); el.className = 'gb-msg'; el.setAttribute('role', 'alert');
@@ -13,10 +13,34 @@
       form.appendChild(el); }
     el.textContent = text;
   }
+  /* Name and Company are required on every sign-up form. Blocks blanks and spaces-only entries
+     before either the Apps Script post or the FormSubmit backup can run. Fields not marked required are left alone. */
+  function checkRequiredDetails(form) {
+    var missing = [];
+    ['name', 'company'].forEach(function (n) {
+      var el = form.querySelector('input[name="' + n + '"]');
+      if (!el || !el.required) return;
+      var empty = !el.value || !el.value.trim();
+      el.setCustomValidity(empty ? 'Please enter your ' + n + '.' : '');
+      if (empty) missing.push(el);
+    });
+    if (!missing.length) return true;
+    msg(form, missing.length === 2 ? 'Please enter your name and company. Both are required to subscribe.'
+      : 'Please enter your ' + missing[0].name + '. It is required to subscribe.');
+    missing[0].focus({ preventScroll: true });
+    return false;
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('form[data-gb-signup] input[required][name="name"], form[data-gb-signup] input[required][name="company"]'), function (el) {
+    el.addEventListener('input', function () { el.setCustomValidity(''); });
+    /* An empty required field stops the submit event, so show the clear message from the invalid event. */
+    el.addEventListener('invalid', function (e) { e.preventDefault(); checkRequiredDetails(el.form); });
+  });
   Array.prototype.forEach.call(document.querySelectorAll('form[data-gb-signup]'), function (form) {
     form.addEventListener('submit', function (ev) {
       if (form.getAttribute('data-sending') === '1') { ev.preventDefault(); return; }
-      if (form.checkValidity && !form.checkValidity()) return;
+      if (!checkRequiredDetails(form)) { ev.preventDefault(); return; }
+      if (form.checkValidity && !form.checkValidity()) { ev.preventDefault(); return; }
+      if (!canPost) return;
       ev.preventDefault();
       var btn = form.querySelector('button[type="submit"]'), label = btn ? btn.textContent : '';
       var next = form.querySelector('input[name="_next"]');
@@ -28,7 +52,7 @@
       if (btn) { btn.disabled = true; btn.textContent = 'Subscribing…'; }
       var done = false;
       function reset() { form.removeAttribute('data-sending'); if (btn) { btn.disabled = false; btn.textContent = label; } }
-      function backup() { if (done) return; done = true; reset(); HTMLFormElement.prototype.submit.call(form); }
+      function backup() { if (done) return; done = true; reset(); if (checkRequiredDetails(form)) HTMLFormElement.prototype.submit.call(form); }
       var timer = setTimeout(backup, 12000);
       fetch(ENDPOINT, { method: 'POST', body: body, redirect: 'follow' })
         .then(function (r) { return r.json(); })

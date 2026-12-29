@@ -266,13 +266,9 @@ p{margin:0 0 1em}
 .subscribe .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .subscribe form{position:relative}
 .subscribe.compact{border-top:0;border-left:4px solid var(--accent)}
-.subscribe .sub-row{display:flex;gap:10px;flex-wrap:wrap}
-.subscribe .sub-row input{flex:1 1 240px}
-.subscribe .sub-row button{flex:none}
-.subscribe .sub-more summary{font:500 .9rem var(--sans);color:var(--taro);cursor:pointer;padding:4px 0}
-.subscribe .sub-more .sub-grid{margin-top:10px}
-@media (min-width:560px){.subscribe .sub-more .sub-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media (max-width:559px){.subscribe .sub-row button{width:100%}.subscribe button{width:100%}}
+.subscribe .sub-row{display:block}
+@media (min-width:560px){.subscribe.compact .sub-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:559px){.subscribe button{width:100%}}
 .archive-side .subscribe{margin-top:0}
 .ticks-sm{font:1rem/1.6 var(--sans);padding-left:1.2em;margin:0}
 @media print{.subscribe{display:none}}
@@ -420,26 +416,15 @@ html[data-theme="night"] .brand picture.is-seasonal img{
   html[data-theme="night"] .brand picture.is-seasonal img{box-shadow:none}
 }
 
-/* First-paint subscription band; keep controls clear of floating page buttons. */
-.sub-top.subscribe{width:calc(100% - 40px);max-width:calc(var(--max) - 40px);margin:16px auto 0;padding:14px 18px;background:var(--wash);border:1px solid var(--stone);border-left:4px solid var(--taro);border-radius:6px}
-.sub-top form{grid-template-columns:minmax(0,1fr) minmax(280px,1fr);gap:10px 20px;align-items:center}
-.sub-top #sub-top-h{margin:0;font:600 1rem/1.35 var(--sans);color:var(--taro)}
-.sub-top-fields{display:flex;gap:8px;min-width:0}
-.sub-top-fields input[type=email]{flex:1;min-width:0;background:var(--card)}
-.sub-top .sub-top-fields button{flex:none;width:auto;min-height:46px;padding:12px 14px}
-.sub-top .consent{grid-column:1/-1;font:400 .8rem/1.45 var(--sans);gap:8px;margin:0}
-@media(min-width:700px){.sub-top.subscribe{width:calc(100% - 64px);max-width:calc(var(--max) - 64px)}}
-@media(max-width:559px){
- .sub-top.subscribe{width:auto;margin:12px 20px 0;padding:12px 14px}
- .sub-top form{grid-template-columns:minmax(0,1fr);gap:10px}
- .sub-top #sub-top-h{font-size:.95rem}
- .sub-top-fields input[type=email]{padding:10px 8px}
- .sub-top .consent{padding-right:52px}
- .sub-top .sub-top-fields button{width:auto;padding:12px 10px}
-}
+/* Compact link to the full subscription form. */
+.sub-top{display:flex;align-items:center;justify-content:space-between;gap:12px 20px;width:calc(100% - 40px);max-width:calc(var(--max) - 40px);margin:16px auto 0;padding:12px 16px;background:var(--wash);border:1px solid var(--stone);border-left:4px solid var(--taro);border-radius:6px}
+.sub-top p{margin:0;font:600 1rem/1.35 var(--sans);color:var(--taro)}
+.sub-top .btn{flex:none;padding:10px 14px;white-space:nowrap}
+@media(min-width:700px){.sub-top{width:calc(100% - 64px);max-width:calc(var(--max) - 64px)}}
+@media(max-width:559px){.sub-top{flex-wrap:wrap;gap:8px;margin-top:12px;padding:10px 12px}.sub-top p{font-size:.95rem}.sub-top .btn{padding:8px 12px}}
 
 /* Public edition reminders and the full email brief. */
-#sub-top{scroll-margin-top:16px}
+#subscribe{scroll-margin-top:24px}
 .short-note{background:var(--wash);border-left:4px solid var(--taro);padding:12px 16px;margin:16px 0 4px;font:.98rem/1.55 var(--sans)}
 .short-note p{margin:0}
 .short-note a{font-weight:700;text-decoration:underline}
