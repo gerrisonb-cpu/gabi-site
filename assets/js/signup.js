@@ -66,7 +66,20 @@
         .then(function (r) { return r.json(); })
         .then(function (j) {
           if (done) return; clearTimeout(timer);
-          if (j && j.ok) { done = true; location.href = thanks; return; }
+          if (j && j.ok) {
+            done = true;
+            try {
+              if (typeof window.gtag === 'function') {
+                var signupPage = form.querySelector('input[type="hidden"][name="signup_page"]');
+                window.gtag('event', 'sign_up', {
+                  method: 'green_brief_apps_script',
+                  signup_page: signupPage ? signupPage.value : ''
+                });
+              }
+            } catch (e) {}
+            location.href = thanks;
+            return;
+          }
           done = true; reset();
           msg(form, 'Sorry, that did not go through. Please check your email address and the consent box, then try again. If it keeps failing, email jeff@gabi.ph and we will add you.');
         })
