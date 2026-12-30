@@ -151,6 +151,8 @@ function gabiActiveSeason(list, monthDay, override) {
     while (sources.length) picture.removeChild(sources[0]);
     picture.classList.add("is-seasonal");
   }
+  // A standard density candidate would override the seasonal img.src.
+  img.removeAttribute("srcset");
   img.setAttribute("width", "96");
   img.setAttribute("height", "96");
   img.alt = season.alt;
