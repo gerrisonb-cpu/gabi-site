@@ -61,7 +61,7 @@ var SEASONAL_LOGOS = [
   {
     id: "pasko",
     start: { month: 12, day: 1 },
-    end: { month: 1, day: 6 },
+    end: { month: 12, day: 31 },
     src: "gabi-logo-pasko-parol-animated.gif",
     fallback: "gabi-logo-pasko-parol.png",
     alt: "Green Action Brigade Inc. \u2014 Maligayang Pasko",

@@ -15,7 +15,7 @@ var PRECACHE = [
   "/assets/js/signup.js?v=4",
   "/assets/css/fonts.css?v=5",
   "/assets/js/page-scroll.js?v=2",
-  "/assets/js/theme.js?v=4",
+  "/assets/js/theme.js?v=5",
   "/assets/fonts/jost-normal-latin.woff2",
   "/assets/fonts/jost-normal-latin-ext.woff2",
   "/assets/fonts/literata-normal-latin.woff2",
