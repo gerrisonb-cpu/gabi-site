@@ -1,0 +1,10 @@
+# Used when this folder is the Supabase project directory.
+# Checkout and the webhook are called without a signed-in user JWT.
+
+project_id = "gabi-chatbot-staging"
+
+[functions.create-checkout]
+verify_jwt = false
+
+[functions.paymongo-webhook]
+verify_jwt = false
